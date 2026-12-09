@@ -50,7 +50,7 @@ Where the pieces are:
 
 - pmdomain (the RK3576 NPU domain supply, the NPUTOP/VOP settle delay, and
   the probe fix for boards that leave the NPU disabled): applied by Ulf
-  Hansson, 1/3 to fixes (`458777762756`), 2/3 and 3/3 to next
+  Hansson. 1/3 (`458777762756`) is in v7.4-rc6; 2/3 and 3/3 are in next
   (`b1bff9ced657`, `adc13316e6d9`).
 - accel/rocket 1-4 of v17: in v7.4-rc4, through drm-misc-fixes.
 - accel/rocket, dt-bindings and DTS, the remaining 8: v18 above. It answers
