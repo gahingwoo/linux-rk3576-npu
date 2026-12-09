@@ -1,0 +1,107 @@
+r432: v19 and v19 + Arun v4 on a TaishanPi 3M
+==============================================
+
+2026-12-10, LCKFB TaishanPi 3M (RK3576, 4 GB), a board no earlier round ran.
+Armbian 26.11.0-trunk.137 (Resolute) on eMMC, which shipped 7.3.5-edge;
+both cores probed there already, from Armbian's own 7.3 NPU patch.
+Driven over ssh; the scripts are in r432-tspi3m-v19-and-arun-v4/.
+
+Kernels (fork CI, gahingwoo/build), both v7.4-rc4 + Lausen + pmdomain v18:
+
+  A  rk3576-npu-v19, run 48192916384: + v19 rocket 1-8 + iommu bank fix.
+     rocket.ko md5 e0ee6a36.
+  B  rk3576-npu-v19-arun4, run 48195695702: A + Arun v4 1-7 (7/7 hand
+     adapted to v19 6/8: drmm_kcalloc of max cores). rocket.ko md5 792e4a1a,
+     has rocket_release and rocket_job_reinit_entities.
+
+Mainline rk3576-lckfb-tspi-3m.dts does not enable the NPU. The dtb used
+(md5 72f26e66) is that dts from the v19 tree plus what v19 adds to the
+ROCK 4D: pd_npu domain-supply, npu-supply on both cores, cores and MMUs
+okay. vdd_npu_s0 is described as on the ROCK 4D (boot-on, not always-on).
+Test only, not part of any series.
+
+Userspace: charsiu v0.2.0 (git archive of the tag, static, md5 edc01443),
+Qwen3-0.6B-Q4_0.gguf md5 45f23a28, the seven NPU variables of
+charsiu-runner set explicitly (charsiu_run alone defaults to the CPU).
+Text hashes are of stdout before the "[load" summary.
+
+A
+-
+
+Probe: core 0 and core 1, version 1179210311, one accel node.
+GET_PARAM: param 0 -> 2; param 1 -> EINVAL; reserved 1 -> EINVAL.
+
+  [A1] runs=30 fail=0 npu0_off_before=30/30 hashes= 30 2eb9d2be90b1 timeouts=0 iommu=0 serror=0
+
+Forced timeouts (test module: A's source + test_timeout_ms, md5 98b4221e,
+r429 protocol, -n 16):
+
+  base          231c4c754a2d
+  arm1-6 forced 3-6 timeouts each, every one followed by "bank 0 still
+                paging; disabling it"; text 231c4c754a2d; stall=0 serr=0
+  next, each    231c4c754a2d, 0 timeouts
+
+B
+-
+
+Probe and GET_PARAM as A.
+
+  [B1] runs=30 fail=0 npu0_off_before=30/30 hashes= 30 2eb9d2be90b1 timeouts=0 iommu=0 serror=0
+
+Stock B module:
+  SIGKILL x5 during staging, x10 during generation (after the first
+  250-580 bytes of text): npu0 and npu1 off-0 1.5 s later each time, next
+  run 231c4c754a2d, no kernel messages.
+  Unbind core 0, then core 1, idle: one-core run 231c4c754a2d (~950 ms vs
+  ~550 ms for 16 tokens), rebind, 231c4c754a2d.
+  Unbind core 0, then core 1, while generating: unbind returns 0, the
+  process keeps generating on the other core; its first 962 bytes equal a
+  clean run's (the unbind was at byte 247). One-core and rebound runs
+  231c4c754a2d. Only kernel messages: the core version line on rebind.
+
+Forced timeouts (test module: B's source + test_timeout_ms, md5 d715a10d):
+  r429 protocol: every "next" run 231c4c754a2d with 0 timeouts, stall=0,
+  serr=0. But every forced run had 1000-2000 timeouts and wrong text.
+
+The difference, counted (irq.sh: drm_sched_job_run/done tracepoints and
+/proc/interrupts across one -n 16 run):
+
+                jobs  irq core0  irq core1  timeouts  text          gen
+  A normal      3842  2848       2235       0         231c4c754a2d  564 ms
+  A forced      3842  2969       2113       1         231c4c754a2d  595 ms
+  B normal      3842  2913       2170       0         231c4c754a2d  547 ms
+  B forced      3164   149       1890       1471      c540d33c55c7  11956 ms
+  B after       3842  2913       2170       0         231c4c754a2d  546 ms
+
+On B, after a forced timeout, core 0 nearly stops raising its completion
+interrupt, so each later job ends only by timing out, and each timeout
+resets again. A recovers from the first one. Back at the normal 500 ms the
+next run is clean on both. B's 4/7 moves the core reset ahead of the
+IOMMU detach; that is the one change on this path, but it is not proven
+to be the cause.
+
+Both kernels: a timed-out job reaches userspace without an error. On A
+one forced run (one.sh) also gave wrong text (4b32ae9ba2fa) with 7
+timeouts and no error to charsiu. Not new in B.
+
+The hang
+--------
+
+The second irq.sh on B (test module) printed its normal run, then the
+board stopped: no ping, no ssh, no echo on the serial console (the reader
+was alive; loglevel=1 so no oops reached it). Not recovered tonight:
+power is the user's.
+
+Exposure before it hung: A took 8 forced runs at about 5 resets each and
+did not hang. B took 9, most of them at 1000-2000 resets each. The
+earlier rounds already list "IOMMU does not recover after repeated
+resets", so the hang may only be the reset count. It does not separate
+Arun's patches from v19.
+
+Open
+----
+
+- Repeat B forced with a 20 ms test timeout (one reset, not a cascade),
+  and A at a matched reset count, to separate the cascade from the hang.
+- Whether 4/7 (reset before detach) is what loses core 0's IRQ: B minus 4/7.
+- Cold boot with the NPU off was not run (power is the user's).
