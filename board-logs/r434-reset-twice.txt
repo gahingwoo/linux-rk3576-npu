@@ -1,0 +1,38 @@
+r434: TaishanPi 3M, Arun v4 4/7 order with a second reset after the detach
+
+Board: LCKFB TaishanPi 3M (RK3576), kernel 7.4.0-rc4 Armbian bleedingedge,
+power-cycled by the user after r433, boot_id 0c3cb88f. Modules built on the
+board from the r433 sources (mkmod.py: test_timeout_ms + diag).
+
+Question left by r433: with Arun's 4/7 (reset, then detach), the core does
+not start the next task although the IOMMU reads healthy. Is it that the
+core reset must happen with the IOMMU detached? Variant mX2 = mB (reset,
+detach) plus one more rocket_core_reset() after the detach
+(r434-reset-twice/mX2-rocket_job.c).
+
+next.sh, 1 ms test timeout on every job, -n 16:
+
+  mB47 (ko 5924e431)  normal 231c4c754a2d 492 ms
+                      forced 231c4c754a2d 1044 ms, irq 2772/2298, 9 timeouts
+                      after  231c4c754a2d 552 ms
+  mX2  (ko de0f7b63)  no output; the board stopped answering ping during
+                      the run. Power is the user's.
+
+mB47 matches r433 (7 timeouts, text correct). mX2 did not answer the
+question: the board hung before any line was printed, so whether the
+second reset heals the core is not known.
+
+Side note on the r433 diag: the "after reset" bank 0 DTE reads 0x0096x100
+this boot and 0x0362x100 last boot, in both orders; it is not a page
+directory the driver wrote. Treat the bank 0 "after reset" reading as
+unreliable (possibly read with the IOMMU clocks off, since rk_iommu_disable
+gates them on the way out).
+
+Code reading, not measured: in mB the core reset turns bank 1 off first
+(r433: bank 1 reads 0x18, DTE 0 after a reset), so at the detach the banks
+disagree; rk_iommu_enable_stall() and rk_iommu_disable_paging() both test
+"all banks paging" and return 0 without doing anything, and bank 0 is left
+paging with DTE 0 until the next attach quiesces it.
+
+Arun-order paths have now hung this board three times (r432 B, r433 mB rep
+8, r434 mX2); the v19 order (mA, mB47) has not hung it.
