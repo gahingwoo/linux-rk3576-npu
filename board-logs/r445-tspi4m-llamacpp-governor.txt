@@ -1,0 +1,33 @@
+r445: llama.cpp on the same TaishanPi 4M, and the CPU governor
+
+Same boot as r440-r444 (up since 04:52). llama.cpp 648018d (upstream
+2026-12-10), static, GGML_CPU_ARM_ARCH=armv8.2-a+dotprod+fp16, built on the
+desk; llama-bench -p 164 -n 64 -r 3. charsiu = rk3588/llm 489ef64 (r444).
+
+1. Under the default `ondemand` cpufreq governor, llama-bench pinned to the
+   A76 (taskset -c 4-7, -t 4) gave 0.6B tg64 17.03 in one run and 45.18 +-
+   10.86 in the next; cpu4/cpu6 sampled once a second sat at 408 MHz about
+   half the time between bursts (llamacpp-ondemand.txt). Every charsiu
+   measurement in r435-r444 ran under ondemand with taskset -c 4-7.
+2. Governor set to `performance` on all three policies (runtime sysfs, gone
+   at the next boot). llama-bench, 4 threads on the A76 / 8 threads on all:
+     Qwen3-0.6B  pp164 292.0 / 247.7 t/s   tg64 56.11 / 46.30 t/s
+     Llama-1B    pp164 160.7 / 161.2       tg64 29.97 / 24.69
+     Qwen3-1.7B  pp164 96.8 / 93.3         tg64 19.34 / 15.27
+   (4 A76 threads beat 8 threads: the A55 slow the group.)
+3. charsiu under performance, taskset -c 4-7, 164-token prompt then -n 64
+   --spec 0 (charsiu-performance.txt), NPU 3 cores with DVFS, 3 reps; CPU arm
+   1 rep:
+     Qwen3-0.6B  NPU prompt 619-640 ms, decode 22.70-22.81 | CPU 3290 ms, 20.62
+     Llama-1B    NPU 794-811 ms, 16.18-16.26               | CPU 7496 ms, 15.44
+     Qwen3-1.7B  NPU 1073-1094 ms, 11.23-11.34             | CPU 10229 ms, 10.84
+   charsiu's own CPU arm under ondemand had read 8.9 / 4.9 / 3.4 tok/s and
+   6.8 / 22.6 / 30.4 s: the governor, not the NPU, made the 3.2x decode and
+   23-24x prompt leads in the README (withdrawn).
+4. Against llama.cpp's CPU Q4_0 (4 A76): decode llama.cpp 2.5x / 1.85x / 1.7x
+   faster than charsiu's NPU; prompt llama.cpp 1.1x faster at 0.6B, the NPU
+   1.26x faster at 1B and 1.55x at 1.7B. The RK3588 NPU has no int4, so int8
+   weights are twice Q4_0's bytes, and the four A76 move them faster than the
+   NPU path does.
+README (dev 38eed4e, stable 7ca49de) and docs/rk3588-day-one.md rewritten with
+these numbers; Armbian #11800's body no longer compares with the CPU.
