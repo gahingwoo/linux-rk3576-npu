@@ -1,0 +1,20 @@
+r438: Igor Paunovic's rocket DVFS v2 on Armbian edge 7.3.8, TaishanPi 4M
+
+Carried as armbian-build-npu-dvfs e208be7c1 (rockchip64-7.3/
+rk3588-npu-dvfs-v2.patch: 04, 06-11 of the v2 series; 01-03 already in
+7.3.8, 05 already in rk3576-npu-v14). Board ran the Armbian 7.3.8 kernel
+with that series' dtb (rk3588-lckfb-tspi-4m, sha256 8fc6a3d8...) and its
+rocket.ko (887f0d31...) loaded by hand (rocket blacklisted for safety).
+
+- devfreq fdab0000.npu, simple_ondemand, 200 MHz - 1 GHz (9 OPPs).
+- charsiu_ppl Qwen3-0.6B-Q4_0 long.txt -n 64: fnv64 f0073e7c9771faf8,
+  0 refused, at 3 cores token/--batch and 1 core token/--batch.
+- During those runs (cur_freq once a second, 40 s): 200 MHz 29 samples,
+  800 MHz 4, 1 GHz 7; trans_stat 99 transitions, back to 200 MHz idle.
+- Speed, same boot, interleaved, 3 reps, -n 64 -t 4 --spec 0, taskset
+  -c 4-7: decode short CPU 9.40-9.88, NPU 3c 14.85-15.16, NPU 1c
+  9.66-9.78; after the 164-token prompt CPU 8.91-9.03, NPU 3c 11.97-12.10;
+  prompt 164 tok CPU 6799-6884 ms, NPU 3c 5040-5136 ms.
+- rmmod/insmod x3, each followed by charsiu_ppl --batch at 3 cores:
+  f0073e7c9771faf8 every time, devfreq back each time. No SError, no
+  "failed to get ack" in dmesg; uptime continuous.
