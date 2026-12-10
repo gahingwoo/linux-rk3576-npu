@@ -1,0 +1,20 @@
+r444: decode streaming on by default (charsiu rk3588/llm 489ef64), TaishanPi 4M
+
+Build: rk3588/decode merged with rk3588/llm (layout w), defaults STREAM=1
+(decode), DECODE_H=1, REGCACHE=1, FLAG_WAIT=1 (from r443). Same boot as
+r440-r443 (up since 04:52), Igor's DVFS, simple_ondemand.
+
+1. charsiu_ppl long.txt -n 64, defaults, 1 and 3 cores, token and --batch
+   (correct.txt): Qwen3-0.6B f0073e7c9771faf8, Llama-3.2-1B
+   93b919994e117ea5, Qwen3-1.7B 384e13bd1c7b74b2, 0 refused in all 12.
+2. Old (r440 build) vs new, 3 cores, 164-token prompt then -n 64, --spec 0,
+   taskset -c 4-7, interleaved, 3 reps, text identical (speed.txt):
+                 decode old / new tok/s        prompt old / new ms
+     0.6B        17.99-18.25 / 22.62-22.83      796-850 / 792-850
+     Llama-1B    11.86-11.94 / 15.64-15.89      917-965 / 920-1108
+     Qwen3-1.7B  8.15-8.22 / 10.89-10.99        1177-1251 / 1239-1312
+   Decode +25% / +33% / +33%. Prompt: tie on 0.6B, one slow rep on 1B, the
+   1.7B prompt about 5% slower with overlapping ranges (not resolved).
+3. New build with the NPU capped at 200 MHz (max_freq), 0.6B, 3 reps:
+   prompt 827/843/941 ms, decode 10.41/10.48/10.14 tok/s.
+README table rebuilt from this boot with one protocol (prompt then decode).
