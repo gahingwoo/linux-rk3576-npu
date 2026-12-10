@@ -1,0 +1,29 @@
+r442: weight streaming (rk3588/stream) and the layout default (TaishanPi 4M)
+
+Build: charsiu rk3588/stream 892d9ad (CHARSIU_NPU3588_WSTREAM, rocket-userspace
+12254e4's int8 weight streaming: one task covers the core's whole N, the
+input resident, the weights cycled through the CBUF banks). Board as
+r438-r441 (Igor's DVFS).
+
+1. rk3588_gemm_bench sweep whole vs stream (sweep-stream.txt), NPU pinned
+   at 1 GHz: 48 of 48 PASS (exact), no hang. Streaming cut tasks to 1-3 a
+   core and was faster in most bench rows, layout w + stream at 3 cores in
+   5 of 6.
+2. charsiu_ppl --batch -n 64: f0073e7c9771faf8, 0 refused, for layout h/w x
+   stream 0/1 x 1 and 3 cores; with w + stream at 3 cores Llama-3.2-1B
+   93b919994e117ea5 and Qwen3-1.7B 384e13bd1c7b74b2, same as the CPU.
+3. 164-token prompt, -n 16 --spec 0, taskset -c 4-7, 3 cores, same boot,
+   interleaved, 3 reps (prefill.txt), text identical per model:
+     Qwen3-0.6B  h 723-869 ms, h+stream 844-874, w 711-853, w+stream 803-819
+     Qwen3-1.7B  h 1274-1494, h+stream 1484-1562, w 1210-1244,
+                 w+stream 1527-1600
+   Streaming does not win end to end: it ties on 0.6B, costs about 20% on
+   1.7B, and decode dropped from ~18.3 to ~17.3 tok/s on 0.6B with it on.
+   rocket-userspace says a streamed M tile needs about 112 rows to hide the
+   weight re-read; the prompt chunks here are 80 rows. Left on the
+   rk3588/stream branch, unmerged, to retry with larger chunks.
+4. Layout w beat h on 1.7B in every rep (w's slowest 1244 under h's fastest
+   1274) and tied on 0.6B: made the default in rk3588/llm (charsiu
+   014b939);
+   on the board with the default build, charsiu_ppl --batch at 3 cores gave
+   f0073e7c9771faf8 (0.6B) and 384e13bd1c7b74b2 (1.7B), 0 refused.
