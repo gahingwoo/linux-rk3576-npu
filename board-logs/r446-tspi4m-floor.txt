@@ -1,0 +1,37 @@
+r446: the per-round floor on the RK3588 -- KDIAG/FUSE/HOST_POOL, the NPU IRQ on
+a big core, and keeping the IOMMU domain attached (TaishanPi 4M)
+
+Same boot as r440-r445 (04:52), cpufreq governor performance (set in r445).
+charsiu rk3588/decode 86f5f61 (kit-decode): NEON activation quantiser (always
+on), KDIAG (a K>1024 decode row as one task over a diagonal of slice
+pixels), FUSE (q/k/v and gate/up packed back to back, one pass), HOST_POOL
+(head sums on the pool); all three default off in this build.
+
+1. KDIAG+FUSE+HOST_POOL on: charsiu_ppl -n 64 exact for Qwen3-0.6B,
+   Llama-3.2-1B, Qwen3-1.7B at 1/3 cores, token and --batch, 0 refused.
+2. run-decode-ab 0.6B (default prompt), 3 reps (ab.txt): base 23.47-24.22,
+   kdiag 24.51-24.67, fuse 24.44-24.59, pool 24.68-25.04, all 26.62-26.70.
+3. 164-token prompt then 64 (prefill.txt), base vs all, 3 reps: 0.6B decode
+   23.13-23.88 -> 25.30-25.38 but prompt 487-501 -> 542-559 ms (about 10%
+   slower); Llama decode 16.61-16.66 -> 16.97-17.17, prompt 697-704 ->
+   710-724; Qwen3-1.7B decode 11.58-11.61 -> 11.59-11.69 (no gain), prompt
+   918-938 -> 947-957. The base prompt is faster than r445 (0.62 -> 0.50 s
+   on 0.6B) from the NEON quantiser.
+4. NPU IRQs 100-102 and their threads sat on cpu0 (A55). Tiny job (K=32
+   N=96 M=1, 3 cores, 200 reps) submit+wait median by IRQ affinity: cpu0 88,
+   cpu3 90, cpu7 69, cpu4-7 76, cpu1-3 109 us. Decode (all knobs, default
+   prompt), 3 reps (irq.txt): IRQ on cpu0 27.18-27.22, cpu7 27.80-28.02,
+   cpu4-7 27.89-28.00, cpu7 with charsiu on 4-6 x3 threads 27.80-28.01.
+5. keep_iommu test param (keep_iommu-test.diff, on the r438 tree: v7.3.8 +
+   Armbian + Igor's DVFS v2): run_job skips the attach when the core is
+   still attached to this job's vm (holding a vm reference), the completion
+   path no longer detaches; reset and fini still detach. Tiny job floor:
+   keep off 70-71 us, on 38-40 us. charsiu_ppl exact on all three models at
+   1/3 cores token and --batch with keep on; dmesg clean. 164-token prompt
+   then 64, all knobs, IRQ on cpu7, 3 reps (keep.txt), text identical:
+     0.6B        decode 27.03-27.11 -> 29.56-29.68   prompt 530-533 -> 525-533
+     Llama-1B    17.91-18.07 -> 18.58-18.88          701-714 -> 680-708
+     Qwen3-1.7B  11.83-11.93 -> 12.33-12.37          939-980 -> 926-933
+   rocket attaches the IOMMU on every job and detaches it at completion; in
+   rk_iommu that is stall, force reset, DTE, zap and paging on every job.
+Vendor benchmark.md (a citation): Qwen3-0.6B w8a8 32.9 tok/s on RK3588.

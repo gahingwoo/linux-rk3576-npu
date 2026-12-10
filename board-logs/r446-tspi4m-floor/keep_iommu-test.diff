@@ -1,0 +1,92 @@
+--- rocket_job.c.orig	2026-12-10 22:08:34.874742608 +1300
++++ rocket_job.c	2026-12-10 22:08:34.895070150 +1300
+@@ -325,6 +325,10 @@
+ 	return NULL;
+ }
+ 
++/* TEST ONLY, never part of a patch: leave a job's IOMMU domain attached for the next job of the same vm */
++static bool keep_iommu;
++module_param(keep_iommu, bool, 0644);
++
+ static struct dma_fence *rocket_job_run(struct drm_sched_job *sched_job)
+ {
+ 	struct rocket_job *job = to_rocket_job(sched_job);
+@@ -355,9 +359,22 @@
+ 	if (ret < 0)
+ 		goto err_put_fences;
+ 
+-	ret = iommu_attach_group(job->vm->domain, core->iommu_group);
+-	if (ret < 0)
+-		goto err_put_pm;
++	if (keep_iommu && core->attached_vm == job->vm) {
++		/* TEST keep_iommu: still attached to this vm's domain */
++	} else {
++		if (core->attached_vm) {
++			iommu_detach_group(NULL, core->iommu_group);
++			rocket_vm_put(core->attached_vm);
++			core->attached_vm = NULL;
++		}
++		ret = iommu_attach_group(job->vm->domain, core->iommu_group);
++		if (ret < 0)
++			goto err_put_pm;
++		if (keep_iommu) {
++			kref_get(&job->vm->kref);
++			core->attached_vm = job->vm;
++		}
++	}
+ 
+ 	scoped_guard(mutex, &core->job_lock) {
+ 		core->in_flight_job = job;
+@@ -388,7 +405,8 @@
+ 		return;
+ 	}
+ 
+-	iommu_detach_group(NULL, iommu_group_get(core->dev));
++	if (!core->attached_vm)
++		iommu_detach_group(NULL, iommu_group_get(core->dev));
+ 	dma_fence_signal(core->in_flight_job->done_fence);
+ 	pm_runtime_put_autosuspend(core->dev);
+ 	core->in_flight_job = NULL;
+@@ -498,6 +516,10 @@
+ 		rocket_devfreq_record_idle(core);
+ 
+ 		iommu_detach_group(NULL, core->iommu_group);
++		if (core->attached_vm) {
++			rocket_vm_put(core->attached_vm);
++			core->attached_vm = NULL;
++		}
+ 
+ 		core->in_flight_job = NULL;
+ 	}
+--- rocket_core.c.orig	2026-12-10 22:08:34.875753108 +1300
++++ rocket_core.c	2026-12-10 22:08:40.641545652 +1300
+@@ -13,6 +13,7 @@
+ #include <linux/reset.h>
+ 
+ #include "rocket_core.h"
++#include "rocket_drv.h"
+ #include "rocket_device.h"
+ #include "rocket_job.h"
+ 
+@@ -130,6 +131,11 @@
+ 
+ void rocket_core_fini(struct rocket_core *core)
+ {
++	if (core->attached_vm) {
++		iommu_detach_group(NULL, core->iommu_group);
++		rocket_vm_put(core->attached_vm);
++		core->attached_vm = NULL;
++	}
+ 	pm_runtime_dont_use_autosuspend(core->dev);
+ 	pm_runtime_disable(core->dev);
+ 	iommu_group_put(core->iommu_group);
+--- rocket_core.h.orig	2026-12-10 22:08:34.876694150 +1300
++++ rocket_core.h	2026-12-10 22:08:34.894021566 +1300
+@@ -54,6 +54,7 @@
+ 	struct reset_control_bulk_data resets[2];
+ 
+ 	struct iommu_group *iommu_group;
++	struct rocket_vm *attached_vm;	/* TEST keep_iommu: the vm left attached */
+ 
+ 	struct mutex job_lock;
+ 	struct rocket_job *in_flight_job;
