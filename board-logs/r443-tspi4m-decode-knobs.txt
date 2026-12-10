@@ -1,0 +1,28 @@
+r443: RK3588 decode knobs (rk3588/decode 13de5b4) on the TaishanPi 4M
+
+Board as r438-r442 (Igor's DVFS). Knobs, all default off in this build:
+STREAM (decode weight streaming, one task a K slice), DECODE_H=1, KSLICE,
+REGCACHE (emit a tensor's streams once), FLAG_WAIT (poll a one-page flag,
+sync out once).
+
+1. Correctness, all knobs on (STREAM=2 DECODE_H=1 KSLICE=3072 REGCACHE=1
+   FLAG_WAIT=1): charsiu_ppl Qwen3-0.6B long.txt -n 64 f0073e7c9771faf8,
+   0 refused, 1 and 3 cores, token and --batch.
+2. decode-bench.txt (M=1, NPU pinned at 1 GHz, 50 reps): 80 rows PASS
+   (exact). Streaming faster in every shape: single core 6.2-7.3 GB/s ->
+   7.4-10.1 GB/s; 3 cores 3072x1024 at KSLICE 3072 12.7 -> 17.2 GB/s; output
+   head 151936x1024 at 3 cores 18.1 -> 22.3 GB/s (h4), 19.6 -> 27.1 (h1).
+   Single core 4096x4096 streamed: 9.5-10.1 GB/s, near rocket-userspace's
+   "SPLL programmed" figure (about 10.4), so the SPLL looks set here.
+3. run-decode-ab Qwen3-0.6B -n 64 --spec 0, 3 cores, 3 reps (decode-ab.txt),
+   text a7ba92dd in every arm: off 18.63-18.67, stream 21.29-22.26, h1
+   18.83-19.07, stream+h1 21.43-22.36, all 22.65-23.33 tok/s.
+4. Prompt impact, 164 tokens, -n 32, 2 reps (prefill.txt), K = DECODE_H=1
+   REGCACHE=1 FLAG_WAIT=1, text identical per model:
+     0.6B  off 835/879 ms dec 18.3 | STREAM=1+K 847/877, 22.5/21.3 |
+           +KSLICE=3072 766/750, 23.2/22.7 | STREAM=2+K 848/849, 21.0/21.8
+     1.7B  off 1279/1250, 8.28/8.23 | STREAM=1+K 1209/1318, 11.03/11.00 |
+           +KSLICE=3072 1446/1462, 11.3/11.2 | STREAM=2+K 1528/1488, 10.9
+   Chosen defaults: STREAM=1 (decode only), DECODE_H=1, REGCACHE=1,
+   FLAG_WAIT=1; KSLICE stays 1024 (it slows the 1.7B prompt ~15%), batched
+   streaming stays off (as r442).
