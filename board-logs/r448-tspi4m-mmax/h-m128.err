@@ -1,0 +1,13 @@
+charsiu: Qwen3-0.6B-Q4_0.gguf (qwen3, 28 layers)
+charsiu: rk3588 NPU open: w8a8, int32 out, K sliced at 1024 on the host, 3 cores (CHARSIU_NPU3588_CORES), one fd and one job a core a call, each core packing only its own output channels (weights take one copy in all, not one a core); int4 and the fp16 attention mirror stay on the CPU, speculation only with CHARSIU_NPU3588_SPEC=1
+charsiu: rk3588 NPU clock held at 1000000000 Hz while charsiu has the NPU (was 200000000; CHARSIU_NPU3588_CLOCK=0 leaves it alone)
+charsiu: rk3588 NPU batched layout w (M on the width, h = 1) (CHARSIU_NPU3588_LAYOUT), lean sync on (CHARSIU_NPU3588_LEAN_SYNC); decode stays w = 1
+charsiu: rk3588 NPU decode knobs: stream decode (task width up to 4096), decode h = 1, K slice 1024 (batched rows a job 128), register cache on, flag wait on, K diagonal off, host pool on, fuse off, batched calls of up to 8 rows stream
+charsiu: rk3588 NPU staged at load: 197 of 197 tensors packed in 3994 ms (quantise 979, pack 3016); CHARSIU_NPU3588_EAGER=0 packs on first use
+charsiu: the whole prompt (157) fits under this model's ceiling (160), so it goes in one chunk padded to 160
+charsiu: prompt batched, 157 tokens in chunks of 160 (widths 1x160) (3 pad rows)
+charsiu: rk3588 NPU: 12805 calls, 43969 rows, 60915 tasks, 197 tensors packed, 0 refused to the CPU, 1725.4 ms on the device
+charsiu: rk3588 NPU rounds: 12805 tensor-calls in 7457 rounds (3696 of them grouped, 9240 tensors in those); per token over 224 tokens: 57.2 tensor-calls, 33.3 rounds
+charsiu: rk3588 NPU packing: 197 tensors in 3015 ms, 197 of them at load (3015 ms), 0 on first use (0 ms)
+charsiu: rk3588 NPU register cache: 21357 rounds from the cache, 342 emitted
+charsiu: rk3588 NPU per core (3 of 3): core 0 7457 jobs 20305 tasks, core 1 7457 jobs 20305 tasks, core 2 7457 jobs 20305 tasks

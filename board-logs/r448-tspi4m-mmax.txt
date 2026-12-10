@@ -1,0 +1,27 @@
+r448: more than 128 rows a batched job is WRONG on the RK3588 NPU
+(TaishanPi 4M)
+
+Same boot as r447 (f66e9f63), rocket-attach.ko loaded, NPU IRQs on cpu7,
+charsiu 50ba42f plus a CHARSIU_NPU3588_MMAX knob (not kept): the row ceiling
+of a batched job, 128 by default. Raw: r448-tspi4m-mmax/.
+
+1. Desk simulator (npu3588_host) at MMAX 160, 192, 256: 2092 of 2092 shapes
+   bit-identical to the CPU w8a8 reference.
+2. charsiu_ppl --batch, 3 cores, 3 models, MMAX 128/160/192/256: the oracle
+   hash every time. But its chunks never pass 128 rows, so this checks
+   nothing above 128.
+3. run-prompt-ab, 157-token prompt (one 160-row chunk), 3 reps:
+     0.6B   m128 357-360 ms, hash c75cf6b5; m160/192/256 347-356 ms, hash 779307f3
+     Llama  m128 510-515, b56d0ebc;          m160+ 465-476, 9377b7f8
+     1.7B   m128 738-746, 08658929;          m160+ 677-685, 9ac4c38d
+   164-token prompt (chunks of 80+80+4): every arm the same hash and time.
+4. Which hash is right: CPU w8a8 (CHARSIU_NPU=0) on the same 157-token
+   prompt gives c75cf6b5, the m128 text. The m160 text turns to garbage
+   ("stayed for ست��...") after the prompt. So a job of more than
+   128 rows corrupts on silicon though the simulator is exact; the faster
+   prompt was a broken result. Cause not found (not CBUF fit: rk3588_max_tile_n
+   accepts the shapes).
+
+Kept: a comment at NPU3588_MMAX (charsiu ab29e3c..., rk3588/llm) saying why
+128 is a silicon limit. The text hash against the CPU path is what caught it;
+the ppl check and the simulator did not.
