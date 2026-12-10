@@ -1,0 +1,95 @@
+r447: the RK3588 decode knobs one at a time, speculation on the NPU, the
+keep-IOMMU-attached module, and the NPU clock under simple_ondemand
+(TaishanPi 4M)
+
+Boot f66e9f63 (2026-12-10 20:20 board time), Armbian 7.3.8-edge, the DVFS dtb,
+rocket blacklisted and loaded by hand. Every boot step by hand: cpufreq
+governor performance on all three policies, NPU IRQs 100-102 on cpu7. Kit:
+charsiu rk3588/night 1cbde6f (kit-night), then 139a5aa (kit-final, new
+defaults), then 50ba42f (kit-clk, clock hold). Modules: ~/r438/rocket.ko
+(stock 7.3.8 + Igor's DVFS v2, "stock" below) and rocket-attach.ko (the
+keep-IOMMU-attached patch as a module, no parameters, "attach").
+Raw files: r447-tspi4m-defaults-clock/.
+
+1. Correctness (correct.txt): kit-night, stock module. Qwen3-0.6B,
+   Llama-3.2-1B, Qwen3-1.7B at 1 and 3 cores, token and --batch, defaults
+   and KDIAG+FUSE+HOST_POOL+STREAM_ROWS=8: 24 of 24 the oracle hash
+   (f0073e7c9771faf8, 93b919994e117ea5, 384e13bd1c7b74b2), 0 refused;
+   --verify at chunk 2/4/6 with STREAM_ROWS=8: exact. FUSE: slabs given to
+   the device at the end of staging every time, 0 at a submit (b17fc80).
+
+2. Knobs one at a time (prompt-ab.txt): first 680 bytes of long.txt (157
+   tokens) then 64, 3 reps interleaved, text identical per model.
+     0.6B decode: base 26.67-27.05, kdiag 26.39-26.85, fuse 26.58-26.75,
+       pool 27.26-27.55, all 26.98-27.25. Prompt: base 541-563, lazy flush
+       +6..14 ms, flushed = base.
+     1.7B decode: base 12.25-12.34, kdiag 11.59-11.65 (-5.7%), fuse
+       12.23-12.29, pool 12.36-12.44, all 11.73-11.78. Prompt: lazy flush
+       879-888 vs flushed 849-859.
+   r446's "+13% from the three knobs" was measured with the NPU IRQs on cpu0;
+   with them on cpu7 only the host pool still pays. Default: HOST_POOL on,
+   KDIAG and FUSE stay opt-in (139a5aa).
+
+3. Speculation on the NPU (spec-*.txt), CHARSIU_NPU3588_SPEC=1, 128 tokens,
+   every arm the same hash per prompt:
+     0.6B "explain": plain 27.7-28.0, k=3 60.9-61.2, k=5 67.2-67.6, auto
+       64.1-65.6; with STREAM_ROWS=8: k=3 68.5-69.3, k=5 72.9-73.4, auto
+       69.7-70.3 (k=5: 66% accepted, 3.56 tokens a pass).
+     0.6B "copy a list": plain 27.3-27.7, k=5 51.4-51.6, k=5 rows=8
+       54.9-55.4, auto rows=8 41.3-41.5 (the auto policy is worse than a
+       fixed k here).
+     1.7B "explain": plain 12.46-12.49, k=5 rows=8 11.90-11.97 (6%
+       accepted), auto rows=8 12.42.
+   Pass costs (0.6B): step 35.5 ms, a 4-row pass 45 ms (rows=8) vs 52 ms.
+   Default: STREAM_ROWS=8; speculation stays opt-in.
+
+4. rocket-attach.ko (attach-ab.txt): 24 of 24 exact as in 1. Floor (K=32
+   N=96 M=1, 3 cores, 200 reps, submit+wait median): stock 78 / 69 us,
+   attach 57 / 58 us. Interleaved stock/attach/stock/attach, one rep each:
+     0.6B   stock 26.91-27.05 (pool 27.40-27.56)  attach 29.15-29.22 (pool 29.65-29.86)
+     Llama  stock 17.99-18.00 (pool 18.63-18.70)  attach 18.56-18.59 (pool 19.13-19.17)
+     1.7B   stock 12.28-12.30 (pool 12.39-12.41)  attach 12.75-12.76 (pool 12.84-12.87)
+   Prompt unchanged. Robustness (final.txt, attach loaded): 6 runs with the
+   cores autosuspended between them, same hash; two processes on all three
+   cores at once, both exact; 0.6B, 1.7B, 0.6B in turn, exact; rmmod/insmod
+   with a domain attached then a run, 3 times, exact; dmesg has no WARN,
+   timeout, fault or iommu message after boot. Not done: the kill -9 case
+   (the victim had already finished at 8 s, so nothing was killed) and the
+   forced-timeout module.
+
+5. New defaults, named arms (final.txt F2), attach loaded, 3 reps:
+     0.6B   old (pool 0, rows 0) 28.98-29.20   new 29.82-29.90
+     Llama  18.49-18.61 -> 19.12-19.17
+     1.7B   12.73-12.76 -> 12.81-12.85
+   The empty-env arm equals "new". Same hashes as 1 with the new binary.
+
+6. THE NPU CLOCK. Profile (prof1.err, -n 1): a 157-token prompt in 538 ms
+   with 320 ms on the device. devfreq trans_stat since the module load: 220 s
+   at 200 MHz, 2.4 s at 1 GHz, 8 transitions. The prompt follows the CPU-only
+   staging, so it starts at 200 MHz until simple_ondemand polls. With
+   min_freq = 1 GHz (all three cores' power/control pinned on first, for
+   Igor's no-domain-switch-above-200-MHz rule): 362 ms, 133 ms on the device
+   (prof2.err). Interleaved, 3 reps (pin-ab.txt), 157-token prompt:
+     0.6B   ondemand 539-545 ms  pinned 358-368 ms   decode 29.7-29.8 both
+     Llama  583-593              516-518             19.1-19.2 both
+     1.7B   844-852              733-745             12.9 both
+   With power/control=auto and min_freq 1 GHz the cores never suspend
+   (susp.txt); setting min_freq back to 200 MHz they suspend at once, and
+   raising it resumes them. Igor's driver holds the domain on above 200 MHz,
+   so a permanent pin keeps the NPU powered at idle. charsiu 50ba42f holds
+   min_freq at max while it has the NPU and restores it at close, with a
+   udev rule giving min_freq to group render. As user gahingwoo: no rule ->
+   EACCES, 542 ms; rule -> 356-360 ms, min_freq 200 MHz after exit, cores
+   suspended; CHARSIU_NPU3588_CLOCK=0 -> 538 ms. Exact on all three models.
+
+7. README protocol (readme.txt): ~/r435/p128.txt (164 tokens) then 64,
+   kit-clk, IRQs on cpu7, 3 reps:
+     stock    0.6B 27.30-27.49 tok/s, 392-398 ms; Llama 18.68-18.74,
+              562-563 ms; 1.7B 12.40-12.42, 810-811 ms
+     attach   0.6B 29.78-29.92, 386-391 ms; Llama 19.14-19.16, 556-560 ms;
+              1.7B 12.81-12.86, 796-800 ms
+   README before: 22.7 / 0.62 s, 16.2 / 0.81 s, 11.3 / 1.09 s.
+
+Vendor benchmark.md (a citation, not an arm): Qwen3-0.6B w8a8 32.9 tok/s,
+128 tokens in 199 ms. 0.6B decode at 83% (stock) / 91% (attach); prompt at
+about two thirds.

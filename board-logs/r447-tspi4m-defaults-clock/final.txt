@@ -1,0 +1,99 @@
+== F1 new defaults, correctness (rocket-attach loaded)
+CHARSIU_NPU3588_CORES=1 ./charsiu_ppl /home/gahingwoo/r440/Qwen3-0.6B-Q4_0.gguf long.txt -n 64: 0 refused fnv64 f0073e7c9771faf8 host pool on up to 8 rows stream 
+CHARSIU_NPU3588_CORES=1 ./charsiu_ppl /home/gahingwoo/r440/Qwen3-0.6B-Q4_0.gguf long.txt -n 64 --batch: 0 refused fnv64 f0073e7c9771faf8 host pool on up to 8 rows stream 
+CHARSIU_NPU3588_CORES=3 ./charsiu_ppl /home/gahingwoo/r440/Qwen3-0.6B-Q4_0.gguf long.txt -n 64: 0 refused fnv64 f0073e7c9771faf8 host pool on up to 8 rows stream 
+CHARSIU_NPU3588_CORES=3 ./charsiu_ppl /home/gahingwoo/r440/Qwen3-0.6B-Q4_0.gguf long.txt -n 64 --batch: 0 refused fnv64 f0073e7c9771faf8 host pool on up to 8 rows stream 
+CHARSIU_NPU3588_CORES=1 ./charsiu_ppl /home/gahingwoo/r440/Llama-3.2-1B-Instruct-Q4_0-pure.gguf long.txt -n 64: 0 refused fnv64 93b919994e117ea5 host pool on up to 8 rows stream 
+CHARSIU_NPU3588_CORES=1 ./charsiu_ppl /home/gahingwoo/r440/Llama-3.2-1B-Instruct-Q4_0-pure.gguf long.txt -n 64 --batch: 0 refused fnv64 93b919994e117ea5 host pool on up to 8 rows stream 
+CHARSIU_NPU3588_CORES=3 ./charsiu_ppl /home/gahingwoo/r440/Llama-3.2-1B-Instruct-Q4_0-pure.gguf long.txt -n 64: 0 refused fnv64 93b919994e117ea5 host pool on up to 8 rows stream 
+CHARSIU_NPU3588_CORES=3 ./charsiu_ppl /home/gahingwoo/r440/Llama-3.2-1B-Instruct-Q4_0-pure.gguf long.txt -n 64 --batch: 0 refused fnv64 93b919994e117ea5 host pool on up to 8 rows stream 
+CHARSIU_NPU3588_CORES=1 ./charsiu_ppl /home/gahingwoo/r440/Qwen3-1.7B-Q4_0.gguf long.txt -n 64: 0 refused fnv64 384e13bd1c7b74b2 host pool on up to 8 rows stream 
+CHARSIU_NPU3588_CORES=1 ./charsiu_ppl /home/gahingwoo/r440/Qwen3-1.7B-Q4_0.gguf long.txt -n 64 --batch: 0 refused fnv64 384e13bd1c7b74b2 host pool on up to 8 rows stream 
+CHARSIU_NPU3588_CORES=3 ./charsiu_ppl /home/gahingwoo/r440/Qwen3-1.7B-Q4_0.gguf long.txt -n 64: 0 refused fnv64 384e13bd1c7b74b2 host pool on up to 8 rows stream 
+CHARSIU_NPU3588_CORES=3 ./charsiu_ppl /home/gahingwoo/r440/Qwen3-1.7B-Q4_0.gguf long.txt -n 64 --batch: 0 refused fnv64 384e13bd1c7b74b2 host pool on up to 8 rows stream 
+CHARSIU_PREFILL_CHUNK=2 CHARSIU_NPU3588_CORES=3 ./charsiu_ppl /home/gahingwoo/r440/Qwen3-0.6B-Q4_0.gguf long.txt -n 64 --verify: 0 refused fnv64 f0073e7c9771faf8 host pool on up to 8 rows stream 
+CHARSIU_PREFILL_CHUNK=4 CHARSIU_NPU3588_CORES=3 ./charsiu_ppl /home/gahingwoo/r440/Qwen3-0.6B-Q4_0.gguf long.txt -n 64 --verify: 0 refused fnv64 f0073e7c9771faf8 host pool on up to 8 rows stream 
+CHARSIU_PREFILL_CHUNK=6 CHARSIU_NPU3588_CORES=3 ./charsiu_ppl /home/gahingwoo/r440/Qwen3-0.6B-Q4_0.gguf long.txt -n 64 --verify: 0 refused fnv64 f0073e7c9771faf8 host pool on up to 8 rows stream 
+== F2 decode, old defaults named vs new defaults named, 3 reps
+# charsiu_run 0cfac8495771 2026-12-10T21:25:41Z boot f66e9f63 Qwen3-0.6B-Q4_0.gguf prompt 68812d20
+1 old c75cf6b5 staging 3779 ms prompt 157 tok in 538 ms gen 64 tok in 2192 ms, 29.20 tok/s
+1 new c75cf6b5 staging 3780 ms prompt 157 tok in 545 ms gen 64 tok in 2141 ms, 29.90 tok/s
+1 dflt c75cf6b5 staging 3773 ms prompt 157 tok in 542 ms gen 64 tok in 2158 ms, 29.65 tok/s
+2 old c75cf6b5 staging 3778 ms prompt 157 tok in 543 ms gen 64 tok in 2208 ms, 28.98 tok/s
+2 new c75cf6b5 staging 3782 ms prompt 157 tok in 546 ms gen 64 tok in 2146 ms, 29.82 tok/s
+2 dflt c75cf6b5 staging 3781 ms prompt 157 tok in 542 ms gen 64 tok in 2153 ms, 29.73 tok/s
+3 old c75cf6b5 staging 3785 ms prompt 157 tok in 548 ms gen 64 tok in 2193 ms, 29.19 tok/s
+3 new c75cf6b5 staging 3784 ms prompt 157 tok in 543 ms gen 64 tok in 2146 ms, 29.83 tok/s
+3 dflt c75cf6b5 staging 3782 ms prompt 157 tok in 543 ms gen 64 tok in 2151 ms, 29.75 tok/s
+# charsiu_run 0cfac8495771 2026-12-10T21:26:42Z boot f66e9f63 Llama-3.2-1B-Instruct-Q4_0-pure.gguf prompt 68812d20
+1 old b56d0ebc staging 7887 ms prompt 158 tok in 588 ms gen 64 tok in 3446 ms, 18.57 tok/s
+1 new b56d0ebc staging 7872 ms prompt 158 tok in 588 ms gen 64 tok in 3339 ms, 19.17 tok/s
+1 dflt b56d0ebc staging 7877 ms prompt 158 tok in 590 ms gen 64 tok in 3344 ms, 19.14 tok/s
+2 old b56d0ebc staging 7876 ms prompt 158 tok in 591 ms gen 64 tok in 3461 ms, 18.49 tok/s
+2 new b56d0ebc staging 7894 ms prompt 158 tok in 616 ms gen 64 tok in 3347 ms, 19.12 tok/s
+2 dflt b56d0ebc staging 7888 ms prompt 158 tok in 583 ms gen 64 tok in 3338 ms, 19.17 tok/s
+3 old b56d0ebc staging 7878 ms prompt 158 tok in 582 ms gen 64 tok in 3439 ms, 18.61 tok/s
+3 new b56d0ebc staging 7893 ms prompt 158 tok in 597 ms gen 64 tok in 3347 ms, 19.12 tok/s
+3 dflt b56d0ebc staging 7886 ms prompt 158 tok in 604 ms gen 64 tok in 3344 ms, 19.14 tok/s
+# charsiu_run 0cfac8495771 2026-12-10T21:28:33Z boot f66e9f63 Qwen3-1.7B-Q4_0.gguf prompt 68812d20
+1 old 08658929 staging 11037 ms prompt 157 tok in 844 ms gen 64 tok in 5028 ms, 12.73 tok/s
+1 new 08658929 staging 11029 ms prompt 157 tok in 845 ms gen 64 tok in 4994 ms, 12.81 tok/s
+1 dflt 08658929 staging 11046 ms prompt 157 tok in 853 ms gen 64 tok in 4992 ms, 12.82 tok/s
+2 old 08658929 staging 11044 ms prompt 157 tok in 850 ms gen 64 tok in 5014 ms, 12.76 tok/s
+2 new 08658929 staging 11042 ms prompt 157 tok in 860 ms gen 64 tok in 4994 ms, 12.82 tok/s
+2 dflt 08658929 staging 11074 ms prompt 157 tok in 863 ms gen 64 tok in 4976 ms, 12.86 tok/s
+3 old 08658929 staging 11024 ms prompt 157 tok in 861 ms gen 64 tok in 5025 ms, 12.74 tok/s
+3 new 08658929 staging 11037 ms prompt 157 tok in 856 ms gen 64 tok in 4981 ms, 12.85 tok/s
+3 dflt 08658929 staging 11073 ms prompt 157 tok in 843 ms gen 64 tok in 4989 ms, 12.83 tok/s
+== F3 speculation with the new defaults, 0.6B and 1.7B
+# charsiu_run 0cfac8495771 2026-12-10T21:31:11Z boot f66e9f63 Qwen3-0.6B-Q4_0.gguf prompt 25d2d114
+1 plain 04d8c7b8 gen 128 tok in 4116 ms, 31.10 tok/s | no speculation
+1 s5 04d8c7b8 gen 128 tok in 1620 ms, 79.03 tok/s | [spec k=5: 36 passes, 8 plain, 28 speculative; drafted 139, accepted 92 (66%), committed 128; 3.56 tok/pass]
+1 auto 04d8c7b8 gen 128 tok in 1693 ms, 75.59 tok/s | [spec k=auto<=5: 40 passes, 13 plain, 27 speculative; drafted 117, accepted 88 (75%), committed 128; 3.20 tok/pass
+2 plain 04d8c7b8 gen 128 tok in 4098 ms, 31.23 tok/s | no speculation
+2 s5 04d8c7b8 gen 128 tok in 1614 ms, 79.31 tok/s | [spec k=5: 36 passes, 8 plain, 28 speculative; drafted 139, accepted 92 (66%), committed 128; 3.56 tok/pass]
+2 auto 04d8c7b8 gen 128 tok in 1685 ms, 75.97 tok/s | [spec k=auto<=5: 40 passes, 13 plain, 27 speculative; drafted 117, accepted 88 (75%), committed 128; 3.20 tok/pass
+# charsiu_run 0cfac8495771 2026-12-10T21:31:51Z boot f66e9f63 Qwen3-1.7B-Q4_0.gguf prompt 25d2d114
+1 plain d7ab8244 gen 128 tok in 9772 ms, 13.10 tok/s | no speculation
+1 s5 d7ab8244 gen 128 tok in 10235 ms, 12.51 tok/s | [spec k=5: 119 passes, 87 plain, 32 speculative; drafted 160, accepted 9 (6%), committed 128; 1.08 tok/pass]
+2 plain d7ab8244 gen 128 tok in 9770 ms, 13.10 tok/s | no speculation
+2 s5 d7ab8244 gen 128 tok in 10262 ms, 12.47 tok/s | [spec k=5: 119 passes, 87 plain, 32 speculative; drafted 160, accepted 9 (6%), committed 128; 1.08 tok/pass]
+== F4 robustness (attach): autosuspend between runs
+CHARSIU_NPU3588_CORES=3 ./charsiu_ppl /home/gahingwoo/r440/Qwen3-0.6B-Q4_0.gguf long.txt -n 16: 0 refused fnv64 14ed61f317717674 host pool on up to 8 rows stream 
+suspended
+CHARSIU_NPU3588_CORES=3 ./charsiu_ppl /home/gahingwoo/r440/Qwen3-0.6B-Q4_0.gguf long.txt -n 16: 0 refused fnv64 14ed61f317717674 host pool on up to 8 rows stream 
+suspended
+CHARSIU_NPU3588_CORES=3 ./charsiu_ppl /home/gahingwoo/r440/Qwen3-0.6B-Q4_0.gguf long.txt -n 16: 0 refused fnv64 14ed61f317717674 host pool on up to 8 rows stream 
+suspended
+CHARSIU_NPU3588_CORES=3 ./charsiu_ppl /home/gahingwoo/r440/Qwen3-0.6B-Q4_0.gguf long.txt -n 16: 0 refused fnv64 14ed61f317717674 host pool on up to 8 rows stream 
+suspended
+CHARSIU_NPU3588_CORES=3 ./charsiu_ppl /home/gahingwoo/r440/Qwen3-0.6B-Q4_0.gguf long.txt -n 16: 0 refused fnv64 14ed61f317717674 host pool on up to 8 rows stream 
+suspended
+CHARSIU_NPU3588_CORES=3 ./charsiu_ppl /home/gahingwoo/r440/Qwen3-0.6B-Q4_0.gguf long.txt -n 16: 0 refused fnv64 14ed61f317717674 host pool on up to 8 rows stream 
+suspended
+== F4 two processes at once
+B fnv64 f0073e7c9771faf8
+A fnv64 f0073e7c9771faf8
+== F4 kill -9 one of two
+/home/gahingwoo/r447/final.sh: line 26: kill: (5604) - No such process
+keep fnv64 384e13bd1c7b74b2
+== F4 file after file
+CHARSIU_NPU3588_CORES=3 ./charsiu_ppl /home/gahingwoo/r440/Qwen3-0.6B-Q4_0.gguf long.txt -n 64: 0 refused fnv64 f0073e7c9771faf8 host pool on up to 8 rows stream 
+CHARSIU_NPU3588_CORES=3 ./charsiu_ppl /home/gahingwoo/r440/Qwen3-1.7B-Q4_0.gguf long.txt -n 64: 0 refused fnv64 384e13bd1c7b74b2 host pool on up to 8 rows stream 
+CHARSIU_NPU3588_CORES=3 ./charsiu_ppl /home/gahingwoo/r440/Qwen3-0.6B-Q4_0.gguf long.txt -n 64: 0 refused fnv64 f0073e7c9771faf8 host pool on up to 8 rows stream 
+== F4 rmmod with a domain attached, 3 times
+CHARSIU_NPU3588_CORES=3 ./charsiu_ppl /home/gahingwoo/r440/Qwen3-0.6B-Q4_0.gguf long.txt -n 64: 0 refused fnv64 f0073e7c9771faf8 host pool on up to 8 rows stream 
+CHARSIU_NPU3588_CORES=3 ./charsiu_ppl /home/gahingwoo/r440/Qwen3-0.6B-Q4_0.gguf long.txt -n 64: 0 refused fnv64 f0073e7c9771faf8 host pool on up to 8 rows stream 
+CHARSIU_NPU3588_CORES=3 ./charsiu_ppl /home/gahingwoo/r440/Qwen3-0.6B-Q4_0.gguf long.txt -n 64: 0 refused fnv64 f0073e7c9771faf8 host pool on up to 8 rows stream 
+[    2.594183] platform fdab0000.npu: Adding to iommu group 11
+[    2.600084] platform fdac0000.npu: Adding to iommu group 12
+[    2.605842] platform fdad0000.npu: Adding to iommu group 13
+[    2.611664] platform fdc38000.video-codec: Adding to iommu group 14
+[    2.617408] platform fdc40000.video-codec: Adding to iommu group 15
+[    4.474911] systemd[1]: Queued start job for default target graphical.target.
+[    4.487409] pci 0000:00:00.0: Adding to iommu group 16
+[    4.494072] systemd[1]: Mounting sys-kernel-debug.mount - Kernel Debug File System...
+[    4.525039] systemd[1]: Mounted sys-kernel-debug.mount - Kernel Debug File System.
+[    7.043655] NOTICE: Automounting of tracing to debugfs is deprecated and will be removed in 2030
+dmesg-check-done
+FINALDONE
