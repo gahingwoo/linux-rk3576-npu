@@ -1,0 +1,45 @@
+r435: charsiu's RK3588 backend on silicon for the first time (TaishanPi 4M)
+
+Board: LCKFB TaishanPi 4M (RK3588, 8 GB), Armbian edge 7.3.8-edge-rockchip64,
+mainline rocket, three cores probe (fdab0000/fdac0000/fdad0000), one node
+accel0. Kit: ~/Desktop/charsiu-rk3588-kit from charsiu rk3588/llm bc22aa9
+(v0.2.0-10-gbc22aa9ed814), sums OK on the board. Model Qwen3-0.6B-Q4_0.gguf
+(sha256 da2572f16c061335...), corpus long.txt.
+
+Steps 0-3 (run-day-one.sh, log in r435-tspi4m-charsiu-day-one/):
+  gemm control PASS; --i32 64 32, 1024 256: 8/8 w = 1 rows PASS;
+  --i32 --tiled 2048 2048: 4/4.
+  charsiu_ppl -n 64 logits fnv64: cpu f0073e7c9771faf8, npu same (12411
+  calls, 0 refused), npu --batch same (197 calls, 0 refused). This is the
+  hash the desk simulator predicted.
+  (The script still warns "the doc expects 3 accel nodes": stale text,
+  mainline rocket registers one node.)
+
+Step 4 (CHARSIU_NPU3588_CORES), same fnv64 f0073e7c9771faf8, 0 refused, in
+all four runs: 2 cores token/--batch, 3 cores token/--batch; per-core task
+counts equal and equal to the desk's (2: 69552 / 1137 each, 3: 55188 / 898).
+IRQs: a 3-core charsiu_run raised all three NPU IRQ lines (100/101/102);
+a 1-core run's jobs landed on cores 0 and 1 (rocket's scheduler picks).
+
+Step 5, speed. charsiu_run -n 64 -t 4 --spec 0, taskset -c 4-7 (the A76s),
+CHARSIU_NPU_QUANT=1 CHARSIU_NPU_W4V=0 on every arm; arms cpu
+(CHARSIU_NPU=0), n1 (NPU, 1 core), n3 (NPU, 3 cores); interleaved, 3 reps,
+same boot. Text identical across arms (short 18ececf6, long 199a8f79).
+
+                 decode tok/s (3 reps)   prompt 164 tok (ms)   prompt 5 tok (ms)
+  cpu            9.38 9.42 9.41          6829 6813 6805        395 237 200
+  npu 1 core     2.86 2.75 2.82          5745 5954 5994        3604 3582 3602
+  npu 3 cores    7.10 6.99 7.13          5237 5343 5337        3611 3485 3447
+  (decode with the 164-token prompt: cpu 8.93-8.96, n1 2.61-2.69,
+   n3 6.27-6.55)
+
+So: exact on silicon at 1, 2 and 3 cores, but decode on the NPU loses to
+the CPU (3 cores 0.75x, 1 core 0.30x). Prefill of 164 tokens wins 1.28x at
+3 cores. The 5-token prompt costs ~3.4 s on the NPU arms: weights are
+packed lazily on first use, so that is packing, not compute (not separated
+here).
+
+From the stderr summary (decode run, -n 64): 1 core 12805 calls, 139880
+tasks, 19423 ms on the device (1.52 ms a call, about 11 tasks a call);
+3 cores 170820 tasks, 7439 ms. Where the per-call time goes (submit and
+wait floor vs. per task vs. bandwidth) is not measured yet.

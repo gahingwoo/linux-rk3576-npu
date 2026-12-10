@@ -1,0 +1,19 @@
+== 0. the kit, the inputs and the board
+  model md5 45f23a28..., corpus sha256 35f43022dffe...
+  WARN: 1 accel nodes, the doc expects 3 (one a core)
+  1 accel node(s): accel0 
+  rocket core: rockchip,rk3588-rknn-core (/sys/bus/platform/drivers/rocket/fdab0000.npu/of_node/compatible)
+  SoC rk3588; charsiu-doctor agrees
+== 1. rk3588_gemm_test (Mesa's int8 program)
+  control:  control w=4 h=4 M=16 1024 exact 0 near 0 wrong 200 distinct PASS
+  8 of 18 shapes pass  (not gated: h = 1, 2, 3 were wrong on the ROCK 5T)
+== 2. rk3588_gemm_test --i32 (rocket-userspace's program)
+  --i32 64 32: 8 of 8 w = 1 rows PASS; 0 w > 1 rows not PASS (not gated)
+  --i32 1024 256: 8 of 8 w = 1 rows PASS; 0 w > 1 rows not PASS (not gated)
+  --i32 --tiled 2048 2048: 4 of 4 pass
+== 3. charsiu_ppl, CPU and NPU, logits fnv64 against f0073e7c9771faf8
+  cpu: fnv64 f0073e7c9771faf8
+  npu: fnv64 f0073e7c9771faf8, 12411 NPU calls, 0 refused
+  npu-batch: fnv64 f0073e7c9771faf8, 197 NPU calls, 0 refused
+== steps 0 to 3 PASS. Steps 4 (two and three cores) and 5 (speed) are by hand: docs/rk3588-day-one.md
+logs: /home/gahingwoo/r435/log-20261210-023737
