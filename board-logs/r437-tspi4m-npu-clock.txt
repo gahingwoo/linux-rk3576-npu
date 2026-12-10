@@ -66,3 +66,16 @@ costs about 3.3 s: weights are packed on first use.
 Not upstream: the 600 MHz rows need a kernel that raises the clock
 safely (Igor's DVFS series or this test module). Stock Armbian edge runs
 200 MHz.
+
+4. aclk. test_aclk_hz (same guard) took aclk_npu0..2 from 250 to 500 MHz
+   (clk_npu_dsu0 500 MHz) at NPU 600 MHz: f0073e7c9771faf8 token and
+   --batch, 0 refused; speed unchanged (3 reps, aclk.txt): decode short
+   14.54/14.41/14.49 at 250 vs 14.46/14.70/14.43 at 500, long 12.15-12.22
+   vs 12.16-12.19, CPU 9.40-10.45 / 8.93-8.94.
+
+5. Profile at 600 MHz (aclk 250): 3 cores 68.5 ms a token, per call wait
+   261 us of about 327; by shape 1024x1024 142 us, 3072x1024 264 us,
+   output projection 8.4 ms. 1 core: 3072x1024 485 us (3.1 MB, about
+   6.5 GB/s), 1024x1024 188 us. Small calls now sit near a fixed floor of
+   about 100 us a call, so fewer calls (one job for q/k/v, one for
+   gate/up) is the next lever; the 3.3 s first-prompt packing is another.

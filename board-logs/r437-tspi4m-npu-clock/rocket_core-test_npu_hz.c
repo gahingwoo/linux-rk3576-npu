@@ -64,6 +64,52 @@ static const struct kernel_param_ops test_npu_hz_ops = {
 };
 module_param_cb(test_npu_hz, &test_npu_hz_ops, &test_npu_hz, 0644);
 
+/* TEST ONLY: the same, for the cores' aclk (one clock a core), 0 restores. */
+static unsigned long test_aclk_hz, test_aclk_boot[3];
+
+static int test_aclk_hz_set(const char *val, const struct kernel_param *kp)
+{
+	unsigned long hz;
+	int i, err;
+
+	err = kstrtoul(val, 0, &hz);
+	if (err)
+		return err;
+	if (hz > 1000000000UL)
+		return -EINVAL;
+	mutex_lock(&test_lock);
+	for (i = 0; i < 3; i++) {
+		struct rocket_core *c = test_cores[i];
+
+		if (!c || c->dev->power.runtime_auto || !pm_runtime_active(c->dev)) {
+			pr_err("rocket: test_aclk_hz: core %d is not pinned on\n", i);
+			mutex_unlock(&test_lock);
+			return -EBUSY;
+		}
+	}
+	for (i = 0; i < 3; i++) {
+		struct clk *a = test_cores[i]->clks[0].clk;
+
+		if (!test_aclk_boot[i])
+			test_aclk_boot[i] = clk_get_rate(a);
+		err = clk_set_rate(a, hz ? hz : test_aclk_boot[i]);
+		pr_info("rocket: test_aclk_hz %lu: core %d aclk now %lu Hz (err %d)\n",
+			hz, i, clk_get_rate(a), err);
+		if (err)
+			break;
+	}
+	if (!err)
+		test_aclk_hz = hz;
+	mutex_unlock(&test_lock);
+	return err;
+}
+
+static const struct kernel_param_ops test_aclk_hz_ops = {
+	.set = test_aclk_hz_set,
+	.get = param_get_ulong,
+};
+module_param_cb(test_aclk_hz, &test_aclk_hz_ops, &test_aclk_hz, 0644);
+
 int rocket_core_init(struct rocket_core *core)
 {
 	struct device *dev = core->dev;
@@ -180,6 +226,8 @@ void rocket_core_fini(struct rocket_core *core)
 		clk_set_rate(core->clks[2].clk, TEST_BOOT_HZ);
 		test_npu_hz = 0;
 	}
+	if (core->index < 3 && test_aclk_boot[core->index])
+		clk_set_rate(core->clks[0].clk, test_aclk_boot[core->index]);
 	if (core->index < 3)
 		test_cores[core->index] = NULL;
 	mutex_unlock(&test_lock);
