@@ -87,11 +87,13 @@ static int test_aclk_hz_set(const char *val, const struct kernel_param *kp)
 			return -EBUSY;
 		}
 	}
+	/* the three aclks share clk_npu_dsu0: read every boot rate first */
+	for (i = 0; i < 3; i++)
+		if (!test_aclk_boot[i])
+			test_aclk_boot[i] = clk_get_rate(test_cores[i]->clks[0].clk);
 	for (i = 0; i < 3; i++) {
 		struct clk *a = test_cores[i]->clks[0].clk;
 
-		if (!test_aclk_boot[i])
-			test_aclk_boot[i] = clk_get_rate(a);
 		err = clk_set_rate(a, hz ? hz : test_aclk_boot[i]);
 		pr_info("rocket: test_aclk_hz %lu: core %d aclk now %lu Hz (err %d)\n",
 			hz, i, clk_get_rate(a), err);
