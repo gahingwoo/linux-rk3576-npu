@@ -1,0 +1,19 @@
+r439: q/k/v and gate/up as one NPU round, and packing at load (TaishanPi 4M)
+
+charsiu rk3588/llm b34634e (1dd86fa groups q/k/v and gate/up into one job a
+core; b34634e packs every projection at load), kit ~/Desktop/charsiu-rk3588-
+kit-next (SHA256SUMS here). Board as r438: Armbian edge 7.3.8 with Igor's
+DVFS v2 dtb and rocket.ko, simple_ondemand.
+
+Correctness: charsiu_ppl Qwen3-0.6B-Q4_0 long.txt -n 64 fnv64
+f0073e7c9771faf8, 0 refused, 3 cores and 1 core, token and --batch.
+
+Speed, same boot, interleaved, 3 reps, -n 64 -t 4 --spec 0, taskset -c 4-7,
+3 cores; old = r437 build (65c1c07), new = b34634e. Text identical.
+                       CPU            old 3c          new 3c
+  decode short         10.42-10.50    14.74-15.09     17.65-17.99 tok/s
+  decode after 164     8.96-9.08      12.04-12.14     15.19-15.34
+  prompt 164 tok       6802-6843 ms   4986-5023       1678-1685
+  staging              964-1058 ms    994-1004        4247-4447
+The prompt drop is mostly packing moving into staging: staging + 164-token
+prompt is about 6.0 s for both old and new. Later prompts no longer pay it.
