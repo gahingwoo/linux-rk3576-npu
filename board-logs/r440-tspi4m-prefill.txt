@@ -1,0 +1,27 @@
+r440: RK3588 prefill, layouts, host threads and lean sync (TaishanPi 4M)
+
+charsiu rk3588/llm 2f1c492 (layout knob CHARSIU_NPU3588_LAYOUT, host side on
+the thread pool, batch scratch, CHARSIU_NPU3588_LEAN_SYNC) then the lean-sync
+default flip. Board as r438/r439 (Igor's DVFS, simple_ondemand). Serial was
+unplugged this session after line noise fed SysRq (only a loglevel change
+ran); kernel.sysrq set to 0 for this boot.
+
+1. rk3588_gemm_bench sweep (sweep.txt), NPU pinned at 1 GHz (min_freq), 50
+   reps: every shape, layout (h, w, wh), M (64, 128), cores (1, 3) PASS
+   (exact int32 against the CPU). Rows on the width (w) were faster in most
+   cases (1 core 15-60%, 3 cores up to 3x at M=64) but not all (3072x1024
+   M=128 at 3 cores: h 740 us, w 1201); the sweep is noisy.
+2. charsiu_ppl Qwen3-0.6B-Q4_0 long.txt -n 64 --batch: f0073e7c9771faf8,
+   0 refused, for layout h/w/wh x lean sync 0/1 x 1 and 3 cores; token loop
+   at 3 cores the same.
+3. 164-token prompt, -n 32 --spec 0, taskset -c 4-7, 3 cores, same boot,
+   interleaved, 3 reps (prefill.txt), text identical (cef3e09b):
+     CPU 5407-5884 ms; old (r439 build) 1679-1692; h 914-1037; w 943-956;
+     wh 953-980; w + lean 713-865.
+   Most of the gain is the host side on the pool (h alone 1.68 -> ~0.95 s);
+   layout makes no end-to-end difference here; lean sync about 15%.
+4. Lean sync made the default; layout stays h (covered by rku_diff). Default
+   on the board: f0073e7c9771faf8 0 refused token and --batch; prompt 164 in
+   899/917 ms, decode 18.0-18.2 tok/s.
+Vendor's benchmark.md (a citation, other setup) has RK3588 Qwen3-0.6B w8a8
+at 128 tokens in 199 ms; we are about 3x slower on prefill.
