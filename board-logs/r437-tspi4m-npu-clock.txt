@@ -1,0 +1,68 @@
+r437: where the RK3588 1.5 ms call goes, and the NPU clock (TaishanPi 4M)
+
+Board: LCKFB TaishanPi 4M (RK3588), Armbian edge 7.3.8, Qwen3-0.6B-Q4_0,
+charsiu rk3588/llm with CHARSIU_NPU3588_PROF (charsiu 65c1c07). All speed
+rows: -n 64 -t 4 --spec 0, taskset -c 4-7, CHARSIU_NPU_QUANT=1
+CHARSIU_NPU_W4V=0, same boot, interleaved.
+
+1. The 1.5 ms call (1 core, 200 MHz). Per call: preps 31 us, input and
+   streams 16, copies and finis 31, submit 12, wait 1564, sums and fini 124.
+   The wait by shape is about 350 us plus about 105 us a task; the output
+   projection (151936 x 1024, 528 tasks) took 63 ms a call, 4.1 s of 23 s.
+   - out and reg had grown to the output projection's 3 MB / 660 KiB and
+     every call synced all of it. With that tensor kept on the CPU (out
+     160 KiB) every shape's wait fell 120-150 us and preps/finis/sums
+     from 185 to 30 us. Fixed in charsiu 65c1c07 by a second out/reg pair
+     for wide calls: 3-core decode 7.0-7.1 -> 8.40-8.43 tok/s.
+   - Tile width cap 288 -> 192 -> 128 channels (tasks 11 -> 16 -> 24 for
+     3072 x 1024) left the call at 1429 / 1456 / 1526 us; at 64 and 32 it
+     rose to 1874 / 2527. A task costs about 13 us; the wait is bytes:
+     one core read weights at about 2.2 GB/s.
+
+2. The clock. clk_summary: scmi_clk_npu 200 MHz (rk3588-base.dtsi
+   assigned-clock-rates), aclk_npu0..2 250 MHz, vdd_npu_s0 0.8 V.
+   - An overlay setting assigned-clock-rates to 800 MHz, then to 400 MHz,
+     hung the board when rocket probed (boot stopped at udev coldplug;
+     with rocket blacklisted, at a manual modprobe). This is the
+     constraint Igor Paunovic documented on linux-rockchip ("[RFC]
+     accel/rocket: DVFS on RK3588 - a hardware constraint", 2026-08-01):
+     an NPU power domain cannot switch while the NPU clock is above
+     200 MHz. His DVFS series (v2, 2026-09-22) is not merged.
+   - Recovered over the serial console: U-Boot has no ext4write, so the
+     kernel, initrd and stock dtb were loaded by hand and booted, then
+     armbianEnv.txt restored from its backup.
+   - Test module (r437-tspi4m-npu-clock/rocket_core-test_npu_hz.c, v7.3.8
+     rocket + Armbian's rk3576-npu-v14, built on the desk against the
+     board's config, KERNELRELEASE 7.3.8-edge-rockchip64): test_npu_hz
+     sets the shared NPU clock only while all three cores are runtime
+     active with power/control = on, and puts 200 MHz back before a core
+     goes away. Domains never switch while raised. Survived the whole
+     session.
+
+3. At 600, 800, 900 MHz: charsiu_ppl fnv64 f0073e7c9771faf8, 0 refused, at
+   3 cores token and --batch, and at 1 core token and --batch at 600.
+
+   decode tok/s, short prompt (3 reps unless noted)
+     CPU             10.03 11.05 9.41 | 10.60 12.60     (noisy)
+     NPU 3c 200 MHz   8.17  8.17 8.04
+     NPU 3c 600 MHz  14.84 14.71 14.44 | 14.88 14.70
+     NPU 3c 800 MHz  14.58 14.47        (2 reps)
+     NPU 3c 900 MHz  14.65 14.66        (2 reps)
+     NPU 1c 200 MHz   3.26  3.32 3.29
+     NPU 1c 600 MHz   9.77  9.61 9.69
+   164-token prompt, then decode (2 reps)
+     CPU             6861 / 6876 ms, decode 9.00 / 8.94
+     NPU 3c 600 MHz  4830 / 4851 ms, decode 12.22 / 12.27
+     NPU 3c 800 MHz  4849 / 4805 ms, decode 12.09 / 12.13
+     NPU 3c 900 MHz  4818 / 4869 ms, decode 12.21 / 12.03
+
+So at 600 MHz the NPU beats the CPU: decode about 1.36x with the long
+prompt (12.2 vs 9.0), prefill 1.42x (4.84 vs 6.87 s); with the short
+prompt 14.4-14.9 against a CPU that read 9.4-12.6 this boot. 600, 800 and
+900 MHz are the same within noise, as Igor found for MobileNet; the next
+limit is likely aclk at 250 MHz (not tested). The 5-token prompt still
+costs about 3.3 s: weights are packed on first use.
+
+Not upstream: the 600 MHz rows need a kernel that raises the clock
+safely (Igor's DVFS series or this test module). Stock Armbian edge runs
+200 MHz.
