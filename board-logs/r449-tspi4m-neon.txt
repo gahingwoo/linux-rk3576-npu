@@ -32,6 +32,15 @@ cpu7, performance governor, NPU clock held by charsiu. charsiu 57704c6
                  1.7B   729-735 -> 683-694 ms,          13.2 -> 13.8
    Kept on by default; CHARSIU_NPU3588_NEON=0 is the scalar control.
 
+6. CPU attention knobs, 164-token prompt, 3 reps interleaved, -n 8
+   (attn.txt): KV_ROWS 8/16/32, KV_TB 16/32/64, ATTN_BLOCK 8/16. Every
+   arm the same text; 0.6B prompt 352-359 ms in all six, 1.7B 740-751.
+   The KV path is the one running (Qwen3 gqa 2, attn_kv_plan's
+   conditions hold), so on the A76 the attention tiling is flat: no
+   default moves. Attention stays ~77 ms of the 0.6B prompt; the lever
+   left there is the fp16 NPU attention the RK3576 path has (attn_npu),
+   not ported to the RK3588.
+
 Against the vendor citation (Qwen3-0.6B w8a8, 32.9 tok/s, 128 tokens in
 199 ms): decode 31.9 is 97% with the attach module; the prompt is still
 about 0.55x. These numbers are with rocket-attach.ko; the README's are with
@@ -39,6 +48,9 @@ the stock module and were not re-measured here.
 
 Network: end0 and end1 on the 4M are now bridged (br0, netplan
 /etc/netplan/10-br0.yaml; the Armbian original is in /root). The wired
-address moved to 192.168.2.57. The TaishanPi 3M, cabled to the 4M's USB-A
-from its USB-C, does not enumerate on the 4M and says nothing on its
-serial console.
+address moved to 192.168.2.57. The TaishanPi 3M is alive (Armbian edge
+7.3.5, eth0 192.168.2.58); its USB-C port never comes up as a USB device:
+its fusb302 reads CC Open with four different cables, so USB networking to
+the 4M was dropped. With the one LAN cable on the 3M, the 4M on wifi alone
+was unreachable; net.ipv4.conf.*.ignore_routes_with_linkdown=1 now set on
+the 4M (/etc/sysctl.d/90-linkdown.conf).
