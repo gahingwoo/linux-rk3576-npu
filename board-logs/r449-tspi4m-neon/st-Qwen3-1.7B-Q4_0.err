@@ -1,0 +1,75 @@
+charsiu: Qwen3-1.7B-Q4_0.gguf (qwen3, 28 layers)
+charsiu: rk3588 NPU open: w8a8, int32 out, K sliced at 1024 on the host, 3 cores (CHARSIU_NPU3588_CORES), one fd and one job a core a call, each core packing only its own output channels (weights take one copy in all, not one a core); int4 and the fp16 attention mirror stay on the CPU, speculation only with CHARSIU_NPU3588_SPEC=1
+charsiu: rk3588 NPU clock held at 1000000000 Hz while charsiu has the NPU (was 200000000; CHARSIU_NPU3588_CLOCK=0 leaves it alone)
+charsiu: rk3588 NPU batched layout w (M on the width, h = 1) (CHARSIU_NPU3588_LAYOUT), lean sync on (CHARSIU_NPU3588_LEAN_SYNC); decode stays w = 1
+charsiu: rk3588 NPU decode knobs: stream decode (task width up to 4096), decode h = 1, K slice 1024 (batched rows a job 128), register cache on, flag wait on, K diagonal off, host pool on, fuse off, batched calls of up to 8 rows stream
+charsiu: rk3588 NPU staged at load: 197 of 197 tensors packed in 11631 ms (quantise 2819, pack 8812); CHARSIU_NPU3588_EAGER=0 packs on first use
+charsiu: prompt batched, 164 tokens in chunks of 80 (widths 2x80+1x4)
+
+--- the first 2 tokens ---
+charsiu batched stages: 164 rows in 3 chunks, 4.62 ms a row (758 ms; 0 ms of staging excluded)
+  token embedding      0.00 ms a row       0.0%
+  attn rmsnorm         0.03 ms a row       0.7%
+  q k v                0.70 ms a row      15.1%
+  rope + kv copy       0.07 ms a row       1.5%
+  attention            0.46 ms a row      10.1%
+  o proj               0.44 ms a row       9.6%
+  residual             0.05 ms a row       1.1%
+  gate + up            1.71 ms a row      37.0%
+  silu * up            0.15 ms a row       3.3%
+  down                 0.98 ms a row      21.2%
+  residual             0.02 ms a row       0.5%
+  ("residual" after o proj carries the ffn rmsnorm too, and "rope + kv copy" only the rope)
+  matmul rows:     336 calls: 0.00 ms a row inside the NPU entry, 2.40 in its wrapper (staging included), 0.00 on the CPU (0 rows fell back)
+charsiu stages: 1 tokens, 84.1 ms a token
+  token embedding      0.01 ms a token     0.0%
+  attn rmsnorm         0.16 ms a token     0.2%
+  q k v               13.70 ms a token    16.3%
+  rope + kv copy       0.22 ms a token     0.3%
+  attention            2.97 ms a token     3.5%
+  o proj               7.32 ms a token     8.7%
+  residual             0.06 ms a token     0.1%
+  ffn rmsnorm          0.16 ms a token     0.2%
+  gate + up           29.65 ms a token    35.2%
+  silu * up            0.60 ms a token     0.7%
+  down                18.04 ms a token    21.4%
+  residual             0.05 ms a token     0.1%
+  final rmsnorm        0.01 ms a token     0.0%
+  output head         11.17 ms a token    13.3%
+  quantising x         0.24 ms a token          (inside the rows above)
+--- and the last 2, whose table is at the end ---
+charsiu batched stages: 164 rows in 3 chunks, 4.62 ms a row (758 ms; 0 ms of staging excluded)
+  token embedding      0.00 ms a row       0.0%
+  attn rmsnorm         0.03 ms a row       0.7%
+  q k v                0.70 ms a row      15.1%
+  rope + kv copy       0.07 ms a row       1.5%
+  attention            0.46 ms a row      10.1%
+  o proj               0.44 ms a row       9.6%
+  residual             0.05 ms a row       1.1%
+  gate + up            1.71 ms a row      37.0%
+  silu * up            0.15 ms a row       3.3%
+  down                 0.98 ms a row      21.2%
+  residual             0.02 ms a row       0.5%
+  ("residual" after o proj carries the ffn rmsnorm too, and "rope + kv copy" only the rope)
+  matmul rows:     336 calls: 0.00 ms a row inside the NPU entry, 2.40 in its wrapper (staging included), 0.00 on the CPU (0 rows fell back)
+charsiu stages: 3 tokens, 76.4 ms a token
+  token embedding      0.01 ms a token     0.0%
+  attn rmsnorm         0.16 ms a token     0.2%
+  q k v               11.46 ms a token    15.0%
+  rope + kv copy       0.50 ms a token     0.7%
+  attention            2.96 ms a token     3.9%
+  o proj               5.85 ms a token     7.7%
+  residual             0.06 ms a token     0.1%
+  ffn rmsnorm          0.16 ms a token     0.2%
+  gate + up           27.75 ms a token    36.3%
+  silu * up            0.60 ms a token     0.8%
+  down                15.74 ms a token    20.6%
+  residual             0.05 ms a token     0.1%
+  final rmsnorm        0.01 ms a token     0.0%
+  output head         11.09 ms a token    14.5%
+  quantising x         0.24 ms a token          (inside the rows above)
+charsiu: rk3588 NPU: 1379 calls, 32935 rows, 21770 tasks, 197 tensors packed, 0 refused to the CPU, 631.7 ms on the device
+charsiu: rk3588 NPU rounds: 1379 tensor-calls in 791 rounds (392 of them grouped, 980 tensors in those); per token over 168 tokens: 8.2 tensor-calls, 4.7 rounds
+charsiu: rk3588 NPU packing: 197 tensors in 8811 ms, 197 of them at load (8812 ms), 0 on first use (0 ms)
+charsiu: rk3588 NPU register cache: 1017 rounds from the cache, 348 emitted
+charsiu: rk3588 NPU per core (3 of 3): core 0 791 jobs 7070 tasks, core 1 791 jobs 7070 tasks, core 2 791 jobs 7630 tasks

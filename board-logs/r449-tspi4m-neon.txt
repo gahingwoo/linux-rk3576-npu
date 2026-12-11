@@ -1,0 +1,44 @@
+r449: vector slice sums and dequant on the RK3588 host side (TaishanPi 4M)
+
+Same boot as r447/r448 (f66e9f63), rocket-attach.ko loaded, NPU IRQs on
+cpu7, performance governor, NPU clock held by charsiu. charsiu 57704c6
+(rk3588/llm; dev 148b77e). Raw: r449-tspi4m-neon/.
+
+1. Where a prompt goes (CHARSIU_STAGES=1, 164-token prompt): Qwen3-0.6B
+   363 ms = q k v 18%, attention 21%, o 12%, gate+up 25%, down 15%;
+   Qwen3-1.7B 758 ms = projections 83%, attention 10%. Attention is about
+   77 ms on both (same heads and layers).
+2. CHARSIU_NPU3588_PROF=1 with a new line for the out prep that ends each
+   wait (the whole-BO sync): 0.6B 1065 preps of a <1 MiB out, 14-15 us
+   each, 15-16 ms a run; 1.7B 1008 of a >=1 MiB out, 53-57 us each,
+   53-57 ms a run (decode included). Sizing that sync is worth at most
+   these numbers; not done.
+3. The slice sums (int32 through int64, one lane at a time) and the
+   dequant (double, one output at a time) made four-wide with NEON. Same
+   bits by construction: int32 addition wraps like the int64 sum cast
+   back; the dequant does the same double operations in the same order.
+   Desk: npu3588_host bit-identical both ways; charsiu_ppl_r88sim 0.6B
+   f0073e7c9771faf8.
+4. Board, charsiu_ppl --batch -n 64, NEON 1 and 0: oracle hash every time
+   (0.6B f0073e7c9771faf8, Llama 93b919994e117ea5, 1.7B 384e13bd1c7b74b2).
+5. run-prompt-ab, 3 reps interleaved, neon0 vs neon1, text hash the same
+   in every arm (157-token: c75cf6b5 / b56d0ebc / 08658929 family;
+   164-token: 199a8f79 / 68bbdd24 / bcf0b754):
+     164-token   0.6B   prompt 381-384 -> 353-359 ms, decode 30.2-30.3 -> 31.9 tok/s
+                 Llama  554-556 -> 517-522 ms,          19.6-19.7 -> 20.1-20.2
+                 1.7B   790-794 -> 742-747 ms,          13.2 -> 13.75-13.76
+     157-token   0.6B   351-354 -> 325-328 ms,          30.4 -> 31.9-32.1
+                 Llama  506-511 -> 478-481 ms,          19.6 -> 20.2
+                 1.7B   729-735 -> 683-694 ms,          13.2 -> 13.8
+   Kept on by default; CHARSIU_NPU3588_NEON=0 is the scalar control.
+
+Against the vendor citation (Qwen3-0.6B w8a8, 32.9 tok/s, 128 tokens in
+199 ms): decode 31.9 is 97% with the attach module; the prompt is still
+about 0.55x. These numbers are with rocket-attach.ko; the README's are with
+the stock module and were not re-measured here.
+
+Network: end0 and end1 on the 4M are now bridged (br0, netplan
+/etc/netplan/10-br0.yaml; the Armbian original is in /root). The wired
+address moved to 192.168.2.57. The TaishanPi 3M, cabled to the 4M's USB-A
+from its USB-C, does not enumerate on the 4M and says nothing on its
+serial console.

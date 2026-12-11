@@ -1,0 +1,25 @@
+charsiu: Qwen3-0.6B-Q4_0.gguf (qwen3, 28 layers)
+charsiu: rk3588 NPU open: w8a8, int32 out, K sliced at 1024 on the host, 3 cores (CHARSIU_NPU3588_CORES), one fd and one job a core a call, each core packing only its own output channels (weights take one copy in all, not one a core); int4 and the fp16 attention mirror stay on the CPU, speculation only with CHARSIU_NPU3588_SPEC=1
+charsiu: rk3588 NPU clock held at 1000000000 Hz while charsiu has the NPU (was 200000000; CHARSIU_NPU3588_CLOCK=0 leaves it alone)
+charsiu: rk3588 NPU batched layout w (M on the width, h = 1) (CHARSIU_NPU3588_LAYOUT), lean sync on (CHARSIU_NPU3588_LEAN_SYNC); decode stays w = 1
+charsiu: rk3588 NPU decode knobs: stream decode (task width up to 4096), decode h = 1, K slice 1024 (batched rows a job 128), register cache on, flag wait on, K diagonal off, host pool on, fuse off, batched calls of up to 8 rows stream
+charsiu: rk3588 NPU staged at load: 197 of 197 tensors packed in 3991 ms (quantise 980, pack 3011); CHARSIU_NPU3588_EAGER=0 packs on first use
+charsiu: prompt batched, 164 tokens in chunks of 80 (widths 2x80+1x4)
+charsiu: rk3588 NPU: 3743 calls, 35299 rows, 19613 tasks, 197 tensors packed, 0 refused to the CPU, 533.9 ms on the device
+charsiu: rk3588 NPU rounds: 3743 tensor-calls in 2147 rounds (1064 of them grouped, 2660 tensors in those); per token over 180 tokens: 20.8 tensor-calls, 11.9 rounds
+charsiu: rk3588 NPU packing: 197 tensors in 3010 ms, 197 of them at load (3011 ms), 0 on first use (0 ms)
+charsiu: rk3588 NPU per call, us: prep 2.8, input+streams 7.0, fini 6.2, submit 7.9, wait 134.8, sums+fini 23.7 (3743 calls)
+charsiu: rk3588 NPU out prep at the end of a wait, out < 64 KiB: 5376, 1.4 us each, 7.5 ms in all
+charsiu: rk3588 NPU out prep at the end of a wait, out < 1 MiB: 1065, 14.9 us each, 15.9 ms in all
+charsiu: rk3588 NPU wait by shape: n 2048 k 1024: 532 calls, 3.7 tasks a call, 71.4 us a call
+charsiu: rk3588 NPU wait by shape: n 1024 k 1024: 1064 calls, 3.3 tasks a call, 64.0 us a call
+charsiu: rk3588 NPU wait by shape: n 1024 k 2048: 532 calls, 6.6 tasks a call, 119.9 us a call
+charsiu: rk3588 NPU wait by shape: n 3072 k 1024: 1064 calls, 4.3 tasks a call, 135.0 us a call
+charsiu: rk3588 NPU wait by shape: n 1024 k 3072: 532 calls, 9.9 tasks a call, 166.6 us a call
+charsiu: rk3588 NPU wait by shape: n 151936 k 1024: 19 calls, 39.0 tasks a call, 5377.8 us a call
+charsiu: rk3588 NPU register cache: 5091 rounds from the cache, 342 emitted
+charsiu: rk3588 NPU batched layout w (M on the width, h = 1), lean sync on; stream 1 (width 4096), decode h 1, K slice 1024, register cache 1, flag wait 1
+charsiu: rk3588 NPU core 0 scratch KiB (in/out/reg): decode 10/46/3, big 7/287/16, batched 605/840/12
+charsiu: rk3588 NPU core 1 scratch KiB (in/out/reg): decode 10/46/3, big 7/287/16, batched 605/840/12
+charsiu: rk3588 NPU core 2 scratch KiB (in/out/reg): decode 10/46/3, big 7/287/16, batched 605/840/10
+charsiu: rk3588 NPU per core (3 of 3): core 0 2147 jobs 6519 tasks, core 1 2147 jobs 6519 tasks, core 2 2147 jobs 6575 tasks
