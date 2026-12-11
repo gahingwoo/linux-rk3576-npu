@@ -1,0 +1,24 @@
+r470: on the RK3576 the NPU interrupt is best left where it is
+==============================================================
+
+2026-12-12, TaishanPi 3M (RK3576), boot 2b3870db, no fan (C column: big
+core temperature at start and end of each arm, COOL gate 70 C), run as root
+for the /proc/irq writes, governor performance for the session and Armbian's
+ondemand tuning restored after. Script tests/board_npu_irq.sh from
+wf/r76-decode (the overnight sweep): Qwen3-0.6B, 128-token prompt, -t 4
+-n 64 --repeat 5 --spec 0 --ignore-eos, CHARSIU_CPUS=4-7, 3 rounds; arms
+differ only in the NPU IRQs' smp_affinity_list and the unbound workqueue
+mask. Text e50b69c4 in every run.
+
+  arm                         decode tok/s (15 runs)    prompt ms     tiny job A floor
+  cpu0 (boot: IRQ to cpu0)    27.70-27.94 (one 26.22)   379-414       49.2-49.6 us
+  cpu7                        27.42-27.57 (26.37-26.91) 387-424       44.1-44.8
+  big (4-7)                   27.43-27.54 (26.05-26.12) 387-423       44.3-53.4
+  c7r (IRQ 7, charsiu 4-6)    23.62-23.84               388-431       43.9-53.9
+  cpu7w (IRQ 7, wq f0)        24.03-24.51               432-461       42.9-44.1
+
+Moving the interrupt to an A72 makes the tiny job's floor ~5 us cheaper and
+decode ~1% slower: all four A72s run the decode's threads, so the IRQ steals
+from the critical path; on the RK3588 (r446) the A76 it went to was spare.
+Keeping charsiu off cpu7 costs 15%, and the unbound workqueue on the big
+cluster costs 12%. No change made.
