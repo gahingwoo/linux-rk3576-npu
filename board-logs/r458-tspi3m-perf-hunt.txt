@@ -1,0 +1,48 @@
+r458: charsiu on the RK3576 has not regressed; the gap to v0.2.0's 27-28 tok/s is protocol, a missing udev rule and heat
+=====================================================================================================================
+
+2026-12-11, TaishanPi 3M (RK3576), Armbian 7.3.5-edge, boot 2b3870db, charsiu
+stable a07234d, Qwen3-0.6B-Q4_0, interleaved arms, generated text the same
+in every arm of a prompt. Run by a subagent; raw logs in r458-tspi3m-perf-
+hunt/ (phases A-H, scripts, temperature samples; the scripts call it r457).
+
+Question: r454 read 22.7-25.9 tok/s decode, v0.2.0 published 27-28 on a CM5.
+
+1. Different protocols. The published number: r431 method, long.txt prefix,
+   -n 64 --ignore-eos --repeat 5 --spec 0, user with the udev rule, CM5.
+   r454: 4 chat prompts, -n 128 --chat, spec auto, no rule.
+2. /dev/cpu_dma_latency was crw------- root, so r454 printed "could not
+   hold" on every run. With 60-charsiu-cpu-dma-latency.rules installed:
+   +5.6-6.4% (G, B); r454's chat protocol: 22.1/23.5 -> 27.7/27.9 tok/s
+   with performance + qos (D), prompt 247 -> 181 ms. Less than the CM5's
+   +19% and less than the stderr hint's "about a quarter".
+3. Governor: Armbian's boot tuning of ondemand (io_is_busy=1,
+   up_threshold=25, sampling_down_factor=10, sampling_rate=200000) is lost
+   on any governor switch (kernel defaults 0/95/1/8000). Under Armbian's
+   tuning performance is about +6% (ranges overlap); under kernel-default
+   ondemand +15%.
+4. NPU clock read (overlap.h): ruled out; 594 MHz at 750 mV read from both
+   debugfs and the DT.
+5. "the NPU is SLOW": a one-shot per-call rate floor (2 GB/s); 0-75 of
+   ~45k submits a run fall under it, the run's rate is 9-10 GB/s, cost per
+   MB 113-120 us against the CM5's 121. CPU-side jitter, not the NPU; the
+   fixed per-call cost rises from 68 us cool to 96 us hot.
+6. Heat (new): big cores 73-75 C idle with the fan at 4/4, 86-88 C in a
+   run, cpufreq-cpu4 capped to 2016/1800 MHz in ~95% of samples; 30
+   back-to-back runs slow from ~26 to 17.6-22 tok/s.
+7. Pool worker affinity (the RK3588's r457): no effect here. Default 24.85
+   [22.69-26.02], CHARSIU_CPUS=4-7 23.91, taskset -c 4-7 24.32,
+   CHARSIU_POOL_FAST=1 24.45, prompt 438-447 ms in all. RK3576 keeps it off.
+
+Best same-protocol figure on the 3M: 27.3 tok/s on a cold first pass,
+medians 25.5-26.1, about 5% under the CM5, which heat accounts for on the
+CPU side (not isolated by a cooled control).
+
+Proposed, not made: report "NPU is SLOW" on a sustained rate (share of
+slow submits, or a windowed median), not on one call; say 6-19% in the
+qos hint instead of "a quarter"; document the governor reset and taking
+board temperatures before an A/B.
+
+Left on the board: the udev rule (KERNEL=="cpu_dma_latency",
+GROUP="render", MODE="0660"), governor back to ondemand with Armbian's
+four values, ~/kit-3576-pf.

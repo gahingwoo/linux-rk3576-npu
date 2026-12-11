@@ -1,0 +1,58 @@
+charsiu: Qwen3-0.6B-Q4_0.gguf (qwen3, 28 layers)
+charsiu NPU: holding the CPUs out of idle states deeper than 100 us while the NPU is open (CHARSIU_NPU_IDLE=1 to allow them)
+charsiu: NPU open, routing tensors with n <= 151936, staging 197
+charsiu: pinned to CPUs 4-7, 4 of them
+charsiu: cpu4 governor performance, 2208 MHz idle
+charsiu: a batched prompt runs the pool on 8 CPUs, decode on 4 (CHARSIU_PREFILL_WIDE=0 to keep one mask)
+charsiu NPU: 16 tensors staged, 270 ms of which 121 ms adding and 148 ms quantising
+charsiu NPU: 32 tensors staged, 550 ms of which 251 ms adding and 299 ms quantising
+charsiu NPU: 48 tensors staged, 848 ms of which 389 ms adding and 459 ms quantising
+charsiu NPU: 64 tensors staged, 1140 ms of which 523 ms adding and 617 ms quantising
+charsiu NPU: 80 tensors staged, 1411 ms of which 647 ms adding and 764 ms quantising
+charsiu NPU: 96 tensors staged, 1706 ms of which 782 ms adding and 924 ms quantising
+charsiu NPU: 112 tensors staged, 2009 ms of which 922 ms adding and 1086 ms quantising
+charsiu NPU: 128 tensors staged, 2281 ms of which 1048 ms adding and 1233 ms quantising
+charsiu NPU: 144 tensors staged, 2561 ms of which 1178 ms adding and 1383 ms quantising
+charsiu NPU: 160 tensors staged, 2858 ms of which 1314 ms adding and 1544 ms quantising
+charsiu NPU: 176 tensors staged, 3165 ms of which 1456 ms adding and 1709 ms quantising
+charsiu NPU: 192 tensors staged, 3453 ms of which 1588 ms adding and 1865 ms quantising
+charsiu: prompt batched, 40 tokens in chunks of 80 (widths 1x40)
+charsiu: the NPU is SLOW, 0.75 GB/s at K=3072 N=1024 -- correct but degraded, and nothing is being retired
+charsiu NPU: weights are int4, 2 devices
+charsiu spin: 1551 polls, 1440 won without blocking (93%, mean 45 us), 111 fell back (mean 213 us of polling before they did)
+charsiu NPU: early done: 14350+14222 device waits ended on the words, 1+129 on the fence, 114 calls took the ordinary wait (CHARSIU_NPU_EARLY_DONE)
+charsiu NPU: 197 tensors, 299 slices, 29154 submits, 1.32 MB per submit
+charsiu NPU: 3529 ms in the hardware path, 10.89 GB/s of weights, 121 us a submit -- a call issues one per core and waits on both, so that is a CALL's wall clock over 2
+charsiu NPU: of that, 320 ms submitting, 2996 ms waiting for the fence (the invalidate is in there), 91 ms summing the slices, 2 ms in the flush
+charsiu NPU: and 191 ms packing the activation, which is ON TOP of the hardware path above; 0 ms was the CPU's own share of the projections, inside the fence window
+charsiu NPU: 3735 ms in these calls end to end, so -6 ms of them is neither hardware nor packing
+charsiu NPU: of that, 3379 ms was submitting and waiting, and the weights move at 11.38 GB/s against THAT -- the rest of the window is the read back
+charsiu NPU: that remainder is NEGATIVE, so the hardware path and the wall clock are counting different calls -- the rate above is not a fact about the hardware
+charsiu NPU: 14465 calls, 22794 tasks and 20198 MB on the busier core, 244 us a call
+charsiu NPU: the busier core carried 1.06x an even share of the weights (1.00 is balanced, 2.00 is one core idle)
+charsiu NPU: of 14465 calls 14465 used both cores, 0 device 0 only, 0 device 1 only
+charsiu NPU: so core 0 would change IOMMU domain 0 times (0.00% of its jobs) and core 1 zero -- MODELLED from the submit shape and drm_sched_pick_best's tie, not read from the kernel, and core 0's is a LOWER bound
+charsiu NPU: batched calls, the two cores overlapped: 594 MHz at 750 mV, the vendor asks 725
+charsiu NPU: the read walked Y 280 times over 252 (device, output range) pairs (28 of them are the K slices; fusing those is CHARSIU_NPU_READ_FUSE and it measured SLOWER, see read_rows)
+charsiu NPU: the activation clean was charged on 149.4 MB over 14594 finis; the slots a call touches are 73.9 MB. Its PREP is already off (CHARSIU_NPU_INPREP) because the device only reads it; the clean is what makes the bytes visible, and DRM_ROCKET_FINI_BO takes a handle with no range
+charsiu NPU: the output invalidate was charged on 2.2 MB over 114 preps; the slots actually written are 151.8 MB, so 18446744073559.9 MB is out_stride being nmax*4 rather than the tensor's n (about 1336720585041 ms at npu_prep_cost's 13.8 GB/s, an upper bound)
+charsiu NPU: packed 196 activations on the pool and 0 one thread (pooled from CHARSIU_NPU_PACK_POOL_MIN groups)
+charsiu NPU: pack2: 56 slices copied from the other device's object, 140 packed straight out of X with no gather
+charsiu NPU: read back 280 slots on the pool and 0 one thread (pooled from CHARSIU_NPU_POOL_READ_MIN elements of output)
+charsiu NPU: us a call = 67 + 6.2 a task + 113.7 a MB (both on the busier core), so of 3414 ms in the hardware path 976 ms is per call, 142 ms is per task and 2296 ms is the weights at 16.74 GB/s across 2 cores
+charsiu NPU: 33% of the 3414 ms DECODE hardware path is dispatch rather than bytes (the batched entry is not in this ratio), and a typical call sits 43 us off that line, 18.1% of the 236 us it takes
+charsiu NPU: 5 of 29154 submits came in under 2.0 GB/s, worst 0.75 at K=3072 N=1024
+charsiu NPU: the floor is a RATE, so the stall that trips it scales with the tensor -- and only the three UNGROUPED ones are watched at all, of which K=2048 N=2048 is the smallest and trips on a 1 ms hiccup
+charsiu NPU batched: 116 ms in the matmul entry, accounted:
+    prep       0.9 ms    0.8%  buffers, output alloc, the memset of Y
+    pack      21.3 ms   18.3%  gather, quantise, pack into the input BO
+          of which      1.8 ms emitting register streams,      5.3 ms in FINI ioctls,     14.1 ms the packing
+    sub        5.7 ms    4.9%  the submit ioctls
+    fence     57.2 ms   49.2%  waiting on the hardware
+    read      30.7 ms   26.4%  reading the accumulators back
+    scale      0.0 ms    0.0%  the tail per channel scale, ungrouped tensors only (with the fused verify argmax)
+    ----
+    other      0.5 ms    0.5%  unaccounted
+    (8 more allocated ahead, 5.1 ms, at staging by CHARSIU_NPU_PREWARM -- not in prep)
+    input reuse never asked for: no batched call declared its input unchanged
+charsiu: grouped batches: 56 calls of 140 members, 0 fell back to one tensor a call
