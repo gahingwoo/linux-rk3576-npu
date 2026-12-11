@@ -1,0 +1,28 @@
+r472: RK3588 speculation (auto) pays on 0.6B and Llama and costs 1% on 1.7B: on by default
+==========================================================================================
+
+2026-12-12, TaishanPi 4M, boot f66e9f63, no fan. Build: rk3588/llm
+91f9b4c + wf/r88-spec 364b66f (CHARSIU_SPEC_TOLERATE, a history dump, an
+offline replay; nothing else changed). tools/rk3588_spec_ab.sh: taskset
+-c 4-7, -t 4, -n 128, CHARSIU_NPU3588_CORES=3, CHARSIU_NPU3588_SPEC=1, 3
+interleaved reps (2 for 1.7B and Llama). Text identical across every arm
+of every prompt (04d8c7b8, 4bfcdf12, 9665ff42, 796ff848; d7ab8244,
+79befd36; da480146).
+
+decode tok/s        plain          k5             auto           auto+TOLERATE=1
+0.6B explain        36.18-36.26    87.79-89.59    85.08-87.81    86.12-86.90
+0.6B copy list      35.83-36.01    66.65-67.65    58.83-59.44    63.31-63.67
+0.6B story          36.02-36.15    87.13-87.61    81.94-84.29    80.56-83.74
+0.6B code           36.00-36.05    59.42-60.33    56.40-56.85    56.35-56.67
+1.7B explain        15.09-15.13    -              14.93-14.94    14.74-14.90
+1.7B story          15.17-15.18    -              15.00-15.04    15.20-15.24
+Llama explain       21.51-21.90    -              27.36-31.08    30.94-30.98
+
+auto is never more than 1.3% under plain (1.7B, where 6% of drafts are
+accepted and the policy backs off) and 1.6-2.4x over it on 0.6B. Made the
+default on the RK3588 (charsiu 7e7a4a0: CHARSIU_NPU3588_SPEC now defaults
+to 1). TOLERATE=1 stays off: +7% on the copy list, but one 1.7B rep read
+2.6% under plain. r472b: the default build with no variables speculates
+and gives the same text as CHARSIU_NPU3588_SPEC=0 (0.6B 04d8c7b8, 1.7B
+d7ab8244) -- run without CHARSIU_NPU3588_CORES, hence one core and the low
+absolute numbers.

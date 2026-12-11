@@ -1,0 +1,31 @@
+r471: RK3576 prompt chunks of 160 cut even: -7% to -16% past one chunk, text unchanged
+======================================================================================
+
+2026-12-12, TaishanPi 3M (RK3576), boot 2b3870db, no fan, every run gated
+on the big cores under 65 C, Armbian ondemand. Build: rk3588/llm 91f9b4c.
+CHARSIU_NPU=1 CHARSIU_NPU_QUANT=1 CHARSIU_NPU_W4V=1 CHARSIU_CPUS=4-7, -t 4,
+--spec 0, -n 32, prompts = first PB bytes of long.txt, 2 interleaved reps.
+Lead from the overnight sweep (wf/r76-prompt). Arms:
+  A  CHARSIU_PREFILL_EVEN=0 CHARSIU_PREFILL_CHUNK=80   (the default then)
+  B  CHARSIU_PREFILL_EVEN=1 CHARSIU_PREFILL_CHUNK=80
+  C  CHARSIU_PREFILL_EVEN=1 CHARSIU_PREFILL_CHUNK=160
+
+Prompt ms (r471.txt), text identical across A/B/C at every length:
+                  PB 580 (137 tok)  740 (~164)   1160 (273)    1470 (~340)
+  0.6B   A        498-501           730-757      1946          2297-2318
+         B        472-503           745-766      1896-1915     2132-2401
+         C        497-504           674-700      1641-1648     2010-2012
+  Llama  A        764-851           1043-1057    1837-1892     2308-2342
+         B        743-764           1131-1149    1991-2111     2477-2617
+         C        753-764           975-979      1695-1738     2056-2206
+  1.7B   A        1218-1290         1595-1605    3162-3261     3735-3744
+         B        1185-1199         1692-1722    3518-3636     4101-4126
+         C        1177-1183         1469-1499    2921-2993     3479-3579
+Decode unchanged within noise (the fanless board's decode drifts with
+temperature, all arms alike).
+
+Made the default for n_embd >= 1024 on the RK3576 (charsiu 8016a54); below
+1024 the old 80 stays. r471b.txt, that build's default against the old
+knobs at 273 tokens: 0.6B 1730-1765 against 1874-1956 ms, 1.7B 2944-3154
+against 3203, widths 1x140+1x136 against 3x80+1x36, text the same; 137
+tokens unchanged.
