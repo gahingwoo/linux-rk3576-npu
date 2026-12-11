@@ -1,0 +1,38 @@
+r450: an fp16 matmul on the RK3588 NPU works; attention in fp16 on it loses
+(TaishanPi 4M)
+
+Same boot as r447-r449 (f66e9f63), rocket-attach.ko, NPU IRQs on cpu7,
+performance governor, NPU clock held. charsiu 5c40fe7 (fp16 matmul) and
+828cc68 (attention, opt-in), rk3588/llm; dev e48fac6. Raw: r450-tspi4m-f16/.
+
+1. The fp16 arm of the RK3588 emitter (rk3588_mm.f16: fp16 in, fp32 out)
+   is rocket-userspace's gen_matmul_fp16 word for word at 107 shapes
+   (tools/rk3588_rku_diff.sh --f16, rocket-userspace 45b913a); its
+   packers put every element where rocket-userspace's feature_data and
+   weight_fp16 do.
+2. Board, rk3588_gemm_test --f16 (f16.txt): 32 of 32 attention shapes
+   pass, M 4 to 160, K and N among 32..512, every cell within 2^-18 of
+   sum |a b| of a double reference (worst 5.3e-8), every rotated-B cell
+   off. First run, no timeout, dmesg clean.
+3. Attention on it (npu3588_attn, CHARSIU_NPU3588_ATTN=1): scores, a CPU
+   softmax, values, one job a core per round over a third of the heads.
+   CHARSIU_ATTN_NPU_CHECK (check.err): every layer within 0.03-0.15% of
+   the CPU arm, the same numbers to the digit as the desk simulator.
+4. It is slower (attn450.txt, three reps interleaved, text differs from
+   the CPU arm as expected):
+     164-token  0.6B   353-357 -> 468-472 ms
+                Llama  519-550 -> 576-578
+                1.7B   744-757 -> 860-865
+     157-token  0.6B   327-332 -> 379-380   (one 160-row chunk)
+   Decode unchanged (the arm is prompt only).
+5. Quality, charsiu_ppl long.txt -n 256 --batch (prof-ppl.txt):
+     Qwen3-0.6B 40.0192 -> 42.9981, Llama-3.2-1B 17.2575 -> 17.4187,
+     Qwen3-1.7B 20.0217 -> 19.9153.
+   The 0.6B cost is real (+7.4%); the desk simulator, which sums in a
+   fixed fp32 order, gave 41.43, so the MAC's own order matters there.
+6. Where the 173 ms go on the 0.6B 164-token prompt (84 layer calls):
+   k/v pack 74.4, copy to the cores 25.5, q pack 7.4, scores round 19.7,
+   softmax 19.6, values round 17.4, unpack 9.1. CPU attention on the same
+   prompt is about 77 ms. A k/v mirror kept across chunks would remove
+   the first two; the remaining ~73 ms is the CPU's whole cost already, so
+   this two-round shape cannot win on the A76s. Kept opt-in, default off.

@@ -1,0 +1,62 @@
+module 40960 irq 7 gov performance
+charsiu: rk3588 NPU open: w8a8, int32 out, K sliced at 1024 on the host, 3 cores (CHARSIU_NPU3588_CORES), one fd and one job a core a call, each core packing only its own output channels (weights take one copy in all, not one a core); int4 and the fp16 attention mirror stay on the CPU, speculation only with CHARSIU_NPU3588_SPEC=1
+charsiu: fp16 attention layer 0, 160 rows: worst 0.001373 against a largest of 2.275 (0.0006 relative)
+charsiu: fp16 attention layer 1, 160 rows: worst 0.0005406 against a largest of 0.6911 (0.00078 relative)
+charsiu: fp16 attention layer 2, 160 rows: worst 0.000952 against a largest of 2.828 (0.00034 relative)
+charsiu: fp16 attention layer 3, 160 rows: worst 0.003891 against a largest of 2.524 (0.0015 relative)
+charsiu: fp16 attention layer 4, 160 rows: worst 0.002023 against a largest of 2.05 (0.00099 relative)
+Qwen3-0.6B-Q4_0 attn 0: 
+Qwen3-0.6B-Q4_0 attn 1: fp16 attention: 112 layer calls, 7168 rows, 2896.6 ms, 0 refused 
+Llama-3.2-1B-Instruct-Q4_0-pure attn 0: 
+Llama-3.2-1B-Instruct-Q4_0-pure attn 1: fp16 attention: 64 layer calls, 4096 rows, 1696.6 ms, 0 refused 
+Qwen3-1.7B-Q4_0 attn 0: 
+Qwen3-1.7B-Q4_0 attn 1: fp16 attention: 112 layer calls, 7168 rows, 2742.5 ms, 0 refused 
+## long
+# charsiu_run f852d579ffa3 2026-12-11T02:16:41Z boot f66e9f63 Qwen3-0.6B-Q4_0.gguf prompt 68812d20
+1 attn0 c75cf6b5 staging 3774 ms prompt 157 tok in 329 ms gen 64 tok in 2014 ms, 31.78 tok/s
+1 attn1 bda5956b staging 3763 ms prompt 157 tok in 380 ms gen 64 tok in 2004 ms, 31.93 tok/s
+2 attn0 c75cf6b5 staging 3772 ms prompt 157 tok in 332 ms gen 64 tok in 2011 ms, 31.83 tok/s
+2 attn1 bda5956b staging 3772 ms prompt 157 tok in 380 ms gen 64 tok in 2006 ms, 31.91 tok/s
+3 attn0 c75cf6b5 staging 3769 ms prompt 157 tok in 327 ms gen 64 tok in 2013 ms, 31.80 tok/s
+3 attn1 bda5956b staging 3780 ms prompt 157 tok in 379 ms gen 64 tok in 2007 ms, 31.88 tok/s
+## long
+# charsiu_run f852d579ffa3 2026-12-11T02:17:19Z boot f66e9f63 Llama-3.2-1B-Instruct-Q4_0-pure.gguf prompt 68812d20
+1 attn0 b56d0ebc staging 7864 ms prompt 158 tok in 475 ms gen 64 tok in 3175 ms, 20.16 tok/s
+1 attn1 c64321ab staging 7870 ms prompt 158 tok in 509 ms gen 64 tok in 3174 ms, 20.16 tok/s
+2 attn0 b56d0ebc staging 7866 ms prompt 158 tok in 478 ms gen 64 tok in 3181 ms, 20.12 tok/s
+2 attn1 c64321ab staging 7861 ms prompt 158 tok in 515 ms gen 64 tok in 3186 ms, 20.09 tok/s
+3 attn0 b56d0ebc staging 7940 ms prompt 158 tok in 477 ms gen 64 tok in 3186 ms, 20.09 tok/s
+3 attn1 c64321ab staging 7862 ms prompt 158 tok in 521 ms gen 64 tok in 3181 ms, 20.12 tok/s
+## long
+# charsiu_run f852d579ffa3 2026-12-11T02:18:32Z boot f66e9f63 Qwen3-1.7B-Q4_0.gguf prompt 68812d20
+1 attn0 08658929 staging 11003 ms prompt 157 tok in 701 ms gen 64 tok in 4640 ms, 13.79 tok/s
+1 attn1 d0f6b965 staging 11009 ms prompt 157 tok in 741 ms gen 64 tok in 4633 ms, 13.81 tok/s
+2 attn0 08658929 staging 11015 ms prompt 157 tok in 694 ms gen 64 tok in 4617 ms, 13.86 tok/s
+2 attn1 d0f6b965 staging 11020 ms prompt 157 tok in 741 ms gen 64 tok in 4637 ms, 13.80 tok/s
+3 attn0 08658929 staging 10998 ms prompt 157 tok in 700 ms gen 64 tok in 4646 ms, 13.78 tok/s
+3 attn1 d0f6b965 staging 11004 ms prompt 157 tok in 735 ms gen 64 tok in 4644 ms, 13.78 tok/s
+## p128
+# charsiu_run f852d579ffa3 2026-12-11T02:20:14Z boot f66e9f63 Qwen3-0.6B-Q4_0.gguf prompt 70a9191e
+1 attn0 199a8f79 staging 3771 ms prompt 164 tok in 356 ms gen 64 tok in 2006 ms, 31.91 tok/s
+1 attn1 f49c03ae staging 3778 ms prompt 164 tok in 472 ms gen 64 tok in 2014 ms, 31.78 tok/s
+2 attn0 199a8f79 staging 3773 ms prompt 164 tok in 353 ms gen 64 tok in 2012 ms, 31.81 tok/s
+2 attn1 f49c03ae staging 3776 ms prompt 164 tok in 468 ms gen 64 tok in 2006 ms, 31.91 tok/s
+3 attn0 199a8f79 staging 3777 ms prompt 164 tok in 357 ms gen 64 tok in 2021 ms, 31.67 tok/s
+3 attn1 f49c03ae staging 3771 ms prompt 164 tok in 470 ms gen 64 tok in 2000 ms, 32.00 tok/s
+## p128
+# charsiu_run f852d579ffa3 2026-12-11T02:20:53Z boot f66e9f63 Llama-3.2-1B-Instruct-Q4_0-pure.gguf prompt 70a9191e
+1 attn0 68bbdd24 staging 7856 ms prompt 165 tok in 519 ms gen 64 tok in 3183 ms, 20.11 tok/s
+1 attn1 5212c34e staging 7868 ms prompt 165 tok in 578 ms gen 64 tok in 3166 ms, 20.21 tok/s
+2 attn0 68bbdd24 staging 7851 ms prompt 165 tok in 550 ms gen 64 tok in 3199 ms, 20.00 tok/s
+2 attn1 5212c34e staging 7858 ms prompt 165 tok in 576 ms gen 64 tok in 3182 ms, 20.11 tok/s
+3 attn0 68bbdd24 staging 7858 ms prompt 165 tok in 522 ms gen 64 tok in 3183 ms, 20.11 tok/s
+3 attn1 5212c34e staging 7862 ms prompt 165 tok in 576 ms gen 64 tok in 3189 ms, 20.07 tok/s
+## p128
+# charsiu_run f852d579ffa3 2026-12-11T02:22:05Z boot f66e9f63 Qwen3-1.7B-Q4_0.gguf prompt 70a9191e
+1 attn0 bcf0b754 staging 11012 ms prompt 164 tok in 745 ms gen 64 tok in 4633 ms, 13.81 tok/s
+1 attn1 dda2dbb8 staging 11007 ms prompt 164 tok in 865 ms gen 64 tok in 4634 ms, 13.81 tok/s
+2 attn0 bcf0b754 staging 11003 ms prompt 164 tok in 744 ms gen 64 tok in 4664 ms, 13.72 tok/s
+2 attn1 dda2dbb8 staging 10997 ms prompt 164 tok in 860 ms gen 64 tok in 4635 ms, 13.81 tok/s
+3 attn0 bcf0b754 staging 11011 ms prompt 164 tok in 757 ms gen 64 tok in 4639 ms, 13.80 tok/s
+3 attn1 dda2dbb8 staging 11012 ms prompt 164 tok in 865 ms gen 64 tok in 4646 ms, 13.77 tok/s
+ATTN450DONE

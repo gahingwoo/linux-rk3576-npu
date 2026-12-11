@@ -1,0 +1,8 @@
+charsiu: rk3588 NPU open: w8a8, int32 out, K sliced at 1024 on the host, 3 cores (CHARSIU_NPU3588_CORES), one fd and one job a core a call, each core packing only its own output channels (weights take one copy in all, not one a core); int4 and the fp16 attention mirror stay on the CPU, speculation only with CHARSIU_NPU3588_SPEC=1
+charsiu: rk3588 NPU fp16 attention: 84 layer calls, 4592 rows, 173.2 ms, 0 refused to the CPU; ms kv pack 74.4, kv copy 25.5, q pack 7.4, scores 19.7, softmax 19.6, values 17.4, unpack 9.1
+Qwen3-0.6B-Q4_0 attn 0: ppl 40.0192
+Qwen3-0.6B-Q4_0 attn 1: ppl 42.9981
+Llama-3.2-1B-Instruct-Q4_0-pure attn 0: ppl 17.2575
+Llama-3.2-1B-Instruct-Q4_0-pure attn 1: ppl 17.4187
+Qwen3-1.7B-Q4_0 attn 0: ppl 20.0217
+Qwen3-1.7B-Q4_0 attn 1: ppl 19.9153

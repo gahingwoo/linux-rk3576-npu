@@ -1,0 +1,42 @@
+charsiu: Qwen3-0.6B-Q4_0.gguf (qwen3, 28 layers)
+charsiu: rk3588 NPU open: w8a8, int32 out, K sliced at 1024 on the host, 3 cores (CHARSIU_NPU3588_CORES), one fd and one job a core a call, each core packing only its own output channels (weights take one copy in all, not one a core); int4 and the fp16 attention mirror stay on the CPU, speculation only with CHARSIU_NPU3588_SPEC=1
+charsiu: rk3588 NPU clock held at 1000000000 Hz while charsiu has the NPU (was 200000000; CHARSIU_NPU3588_CLOCK=0 leaves it alone)
+charsiu: rk3588 NPU batched layout w (M on the width, h = 1) (CHARSIU_NPU3588_LAYOUT), lean sync on (CHARSIU_NPU3588_LEAN_SYNC); decode stays w = 1
+charsiu: rk3588 NPU decode knobs: stream decode (task width up to 4096), decode h = 1, K slice 1024 (batched rows a job 128), register cache on, flag wait on, K diagonal off, host pool on, fuse off, batched calls of up to 8 rows stream
+charsiu: rk3588 NPU staged at load: 197 of 197 tensors packed in 3773 ms (quantise 979, pack 2794); CHARSIU_NPU3588_EAGER=0 packs on first use
+charsiu: the whole prompt (157) fits under this model's ceiling (160), so it goes in one chunk padded to 160
+charsiu: fp16 attention layer 0, 160 rows: worst 0.001373 against a largest of 2.275 (0.0006 relative)
+charsiu: fp16 attention layer 1, 160 rows: worst 0.0005406 against a largest of 0.6911 (0.00078 relative)
+charsiu: fp16 attention layer 2, 160 rows: worst 0.000952 against a largest of 2.828 (0.00034 relative)
+charsiu: fp16 attention layer 3, 160 rows: worst 0.003891 against a largest of 2.524 (0.0015 relative)
+charsiu: fp16 attention layer 4, 160 rows: worst 0.002023 against a largest of 2.05 (0.00099 relative)
+charsiu: fp16 attention layer 5, 160 rows: worst 0.002969 against a largest of 2.92 (0.001 relative)
+charsiu: fp16 attention layer 6, 160 rows: worst 0.002488 against a largest of 2.788 (0.00089 relative)
+charsiu: fp16 attention layer 7, 160 rows: worst 0.002288 against a largest of 3.072 (0.00074 relative)
+charsiu: fp16 attention layer 8, 160 rows: worst 0.004569 against a largest of 8.725 (0.00052 relative)
+charsiu: fp16 attention layer 9, 160 rows: worst 0.004684 against a largest of 3.705 (0.0013 relative)
+charsiu: fp16 attention layer 10, 160 rows: worst 0.003328 against a largest of 3.488 (0.00095 relative)
+charsiu: fp16 attention layer 11, 160 rows: worst 0.01001 against a largest of 6.055 (0.0017 relative)
+charsiu: fp16 attention layer 12, 160 rows: worst 0.003918 against a largest of 4.425 (0.00089 relative)
+charsiu: fp16 attention layer 13, 160 rows: worst 0.007391 against a largest of 6.387 (0.0012 relative)
+charsiu: fp16 attention layer 14, 160 rows: worst 0.01696 against a largest of 35.53 (0.00048 relative)
+charsiu: fp16 attention layer 15, 160 rows: worst 0.008168 against a largest of 7.225 (0.0011 relative)
+charsiu: fp16 attention layer 16, 160 rows: worst 0.01363 against a largest of 10.01 (0.0014 relative)
+charsiu: fp16 attention layer 17, 160 rows: worst 0.01306 against a largest of 10.61 (0.0012 relative)
+charsiu: fp16 attention layer 18, 160 rows: worst 0.01149 against a largest of 10.22 (0.0011 relative)
+charsiu: fp16 attention layer 19, 160 rows: worst 0.01861 against a largest of 13.86 (0.0013 relative)
+charsiu: fp16 attention layer 20, 160 rows: worst 0.02107 against a largest of 16.44 (0.0013 relative)
+charsiu: fp16 attention layer 21, 160 rows: worst 0.02941 against a largest of 34.19 (0.00086 relative)
+charsiu: fp16 attention layer 22, 160 rows: worst 0.04425 against a largest of 21.11 (0.0021 relative)
+charsiu: fp16 attention layer 23, 160 rows: worst 0.03069 against a largest of 28.56 (0.0011 relative)
+charsiu: fp16 attention layer 24, 160 rows: worst 0.03902 against a largest of 31.26 (0.0012 relative)
+charsiu: fp16 attention layer 25, 160 rows: worst 0.06627 against a largest of 35.84 (0.0018 relative)
+charsiu: fp16 attention layer 26, 160 rows: worst 0.04705 against a largest of 43.65 (0.0011 relative)
+charsiu: fp16 attention layer 27, 160 rows: worst 0.04496 against a largest of 44.05 (0.001 relative)
+charsiu: prompt batched, 157 tokens in chunks of 160 (widths 1x160) (3 pad rows)
+charsiu: rk3588 NPU: 591 calls, 31755 rows, 6417 tasks, 197 tensors packed, 0 refused to the CPU, 154.2 ms on the device
+charsiu: rk3588 NPU rounds: 591 tensor-calls in 451 rounds (224 of them grouped, 560 tensors in those); per token over 162 tokens: 3.6 tensor-calls, 2.8 rounds
+charsiu: rk3588 NPU packing: 197 tensors in 2793 ms, 197 of them at load (2793 ms), 0 on first use (0 ms)
+charsiu: rk3588 NPU fp16 attention: 28 layer calls, 4480 rows, 100.5 ms, 0 refused to the CPU
+charsiu: rk3588 NPU register cache: 339 rounds from the cache, 342 emitted
+charsiu: rk3588 NPU per core (3 of 3): core 0 451 jobs 2139 tasks, core 1 451 jobs 2139 tasks, core 2 451 jobs 2139 tasks

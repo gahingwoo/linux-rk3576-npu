@@ -1,0 +1,40 @@
+RK3588 emitter, fp16 in, fp32 out (rocket-userspace's gen_matmul_fp16)
+
+the control, M = 4, K = 128, N = 32:
+  control    M=4    K=128  N=32       0 of   128 off, worst 2.09e-08 of sum|ab|,  12% equal an fp32 sum, rotated 128 off  PASS
+
+attention's shapes:
+  scores     M=4    K=128  N=32       0 of   128 off, worst 2.25e-08 of sum|ab|,  27% equal an fp32 sum, rotated 128 off  PASS
+  scores     M=4    K=128  N=160      0 of   640 off, worst 2.28e-08 of sum|ab|,  18% equal an fp32 sum, rotated 640 off  PASS
+  scores     M=4    K=128  N=512      0 of  2048 off, worst 3.15e-08 of sum|ab|,  18% equal an fp32 sum, rotated 2048 off  PASS
+  scores     M=4    K=64   N=160      0 of   640 off, worst 2.42e-08 of sum|ab|,  23% equal an fp32 sum, rotated 640 off  PASS
+  values     M=4    K=32   N=128      0 of   512 off, worst 2.43e-08 of sum|ab|,  33% equal an fp32 sum, rotated 512 off  PASS
+  values     M=4    K=160  N=128      0 of   512 off, worst 2.08e-08 of sum|ab|,  15% equal an fp32 sum, rotated 512 off  PASS
+  values     M=4    K=512  N=128      0 of   512 off, worst 2.27e-08 of sum|ab|,   6% equal an fp32 sum, rotated 512 off  PASS
+  values     M=4    K=160  N=64       0 of   256 off, worst 3.65e-08 of sum|ab|,  11% equal an fp32 sum, rotated 256 off  PASS
+  scores     M=16   K=128  N=32       0 of   512 off, worst 2.31e-08 of sum|ab|,  17% equal an fp32 sum, rotated 512 off  PASS
+  scores     M=16   K=128  N=160      0 of  2560 off, worst 2.83e-08 of sum|ab|,  16% equal an fp32 sum, rotated 2560 off  PASS
+  scores     M=16   K=128  N=512      0 of  8192 off, worst 3.79e-08 of sum|ab|,  17% equal an fp32 sum, rotated 8192 off  PASS
+  scores     M=16   K=64   N=160      0 of  2560 off, worst 3.78e-08 of sum|ab|,  23% equal an fp32 sum, rotated 2560 off  PASS
+  values     M=16   K=32   N=128      0 of  2048 off, worst 3.19e-08 of sum|ab|,  33% equal an fp32 sum, rotated 2048 off  PASS
+  values     M=16   K=160  N=128      0 of  2048 off, worst 3.40e-08 of sum|ab|,  16% equal an fp32 sum, rotated 2048 off  PASS
+  values     M=16   K=512  N=128      0 of  2048 off, worst 3.05e-08 of sum|ab|,   8% equal an fp32 sum, rotated 2048 off  PASS
+  values     M=16   K=160  N=64       0 of  1024 off, worst 3.28e-08 of sum|ab|,  18% equal an fp32 sum, rotated 1024 off  PASS
+  scores     M=64   K=128  N=32       0 of  2048 off, worst 3.89e-08 of sum|ab|,  18% equal an fp32 sum, rotated 2048 off  PASS
+  scores     M=64   K=128  N=160      0 of 10240 off, worst 4.19e-08 of sum|ab|,  17% equal an fp32 sum, rotated 10240 off  PASS
+  scores     M=64   K=128  N=512      0 of 32768 off, worst 3.95e-08 of sum|ab|,  17% equal an fp32 sum, rotated 32768 off  PASS
+  scores     M=64   K=64   N=160      0 of 10240 off, worst 3.99e-08 of sum|ab|,  25% equal an fp32 sum, rotated 10240 off  PASS
+  values     M=64   K=32   N=128      0 of  8192 off, worst 3.69e-08 of sum|ab|,  33% equal an fp32 sum, rotated 8192 off  PASS
+  values     M=64   K=160  N=128      0 of  8192 off, worst 3.43e-08 of sum|ab|,  15% equal an fp32 sum, rotated 8192 off  PASS
+  values     M=64   K=512  N=128      0 of  8192 off, worst 3.20e-08 of sum|ab|,   8% equal an fp32 sum, rotated 8192 off  PASS
+  values     M=64   K=160  N=64       0 of  4096 off, worst 4.08e-08 of sum|ab|,  15% equal an fp32 sum, rotated 4096 off  PASS
+  scores     M=160  K=128  N=32       0 of  5120 off, worst 3.68e-08 of sum|ab|,  17% equal an fp32 sum, rotated 5120 off  PASS
+  scores     M=160  K=128  N=160      0 of 25600 off, worst 4.44e-08 of sum|ab|,  17% equal an fp32 sum, rotated 25600 off  PASS
+  scores     M=160  K=128  N=512      0 of 81920 off, worst 5.28e-08 of sum|ab|,  17% equal an fp32 sum, rotated 81920 off  PASS
+  scores     M=160  K=64   N=160      0 of 25600 off, worst 4.77e-08 of sum|ab|,  25% equal an fp32 sum, rotated 25600 off  PASS
+  values     M=160  K=32   N=128      0 of 20480 off, worst 3.77e-08 of sum|ab|,  33% equal an fp32 sum, rotated 20479 off  PASS
+  values     M=160  K=160  N=128      0 of 20480 off, worst 4.91e-08 of sum|ab|,  15% equal an fp32 sum, rotated 20480 off  PASS
+  values     M=160  K=512  N=128      0 of 20480 off, worst 3.44e-08 of sum|ab|,   7% equal an fp32 sum, rotated 20480 off  PASS
+  values     M=160  K=160  N=64       0 of 10240 off, worst 3.47e-08 of sum|ab|,  15% equal an fp32 sum, rotated 10240 off  PASS
+
+32 of 32 shapes pass
