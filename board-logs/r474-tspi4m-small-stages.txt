@@ -1,0 +1,16 @@
+r474: NEON small CPU stages (rmsnorm, QK norm, rope, residual): exact, no measurable gain on the board
+======================================================================================================
+
+2026-12-12, TaishanPi 4M, boot f66e9f63, no fan, no taskset, --spec 0,
+164-token prompt, -n 128, 4 interleaved reps. wf/cpu-small-stages
+(4e1579a, CHARSIU_SMALL_NEON, bit-identical kernels per its
+tests/small_stages_exact.c) against rk3588/llm 8016a54.
+
+                  base               small
+  0.6B decode     34.19-34.53        34.47-34.69 tok/s
+       prompt     258-263 ms         255-260
+  1.7B decode     14.82-14.98        14.73-14.91
+       prompt     505-563            496-522
+Text identical (c3e4203f, e8fa9222); charsiu_ppl 0.6B -n 64 --batch fnv64
+f0073e7c9771faf8 both. The 0.6B decode ranges overlap and the 1.7B reads
+no better: the desk's estimate (+1-2%) is not visible. Not merged.

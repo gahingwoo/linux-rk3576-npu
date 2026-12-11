@@ -1,0 +1,29 @@
+r473: int4 scales chosen by activation-weighted error (ACLIP) on the RK3576: ppl -22% to -35%, decode the same, load and prompt slower
+=====================================================================================================================================
+
+2026-12-12, TaishanPi 3M (RK3576), boot 2b3870db, no fan, cool-gated (65 C).
+Branch wf/r76-calib-scales (3dbe66b) from the overnight sweep: each int4
+group's scale is chosen by a 1-D search minimising the output error under
+calibration activations (statistics from a CHARSIU_CALIB run on calib.txt,
+not an eval text), same codes layout, same number of scales.
+CHARSIU_NPU=1 CHARSIU_NPU_QUANT=1 CHARSIU_NPU_W4V=1 (the board's A16
+configuration); arm B adds CHARSIU_NPU_W4_ACLIP=<model>.calib.sq
+CHARSIU_NPU_W4_ACLIP_MEAN=1. -n 300.
+
+r473-ppl.txt (the first pass's B arms failed: /usr/bin/time is not on the
+board; rerun without it):
+                       A                         B (ACLIP)
+  0.6B   long.txt      81.4696 bb2f0cc6...       53.4737 7b78366c...   -34%
+         long2.txt     136.1497 57e49a83...      106.2586 bd7c6af5...  -22%
+  Llama  long.txt      29.8356 bf510349...       22.2228 32726c93...   -26%
+         long2.txt     56.3210 0bced62b...       43.2264 ca830365...   -23%
+  1.7B   long.txt      36.7653 60400d9e...       23.9031 56c2d3bc...   -35%
+The desk's A16 reference gave 53.50 / 106.37 / 22.22 / 43.24 / 23.92.
+
+r473-speed.txt, 0.6B, 148-token prompt, -n 128, 2 interleaved reps:
+  staging   4135-5424 ms   ->  77755-77943 ms (the search runs every load;
+            the weight cache is bypassed)
+  prompt    556-570 ms     ->  842-847 ms   (unexplained)
+  decode    24.44-24.50    ->  24.22-24.62 tok/s
+Not shippable as is; an agent is fixing the load (cache keyed on the
+statistics) and looking for the prompt cost.

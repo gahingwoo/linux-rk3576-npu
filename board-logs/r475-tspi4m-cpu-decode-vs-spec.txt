@@ -1,0 +1,29 @@
+r475: RK3588 decode: speculation on the NPU beats decoding on the CPU; DECODE_CPU stays off
+==========================================================================================
+
+2026-12-12, TaishanPi 4M, boot f66e9f63, no fan, no taskset, -t 4, -n 128,
+CHARSIU_NPU3588_CORES=3, rk3588/llm 8016a54 (speculation auto on by
+default, CPU decode share 0.35, prompt pipeline). 2 interleaved reps.
+
+decode tok/s           npu-spec       cpu-spec       npu-plain      cpu-plain
+0.6B  explain          84.04-85.43    43.28-43.29    36.24-36.25    44.29-44.42
+0.6B  story            81.06-84.18    43.60-43.62    36.12-36.20    44.15-44.17
+Llama explain          30.75-31.74    23.22-23.28    21.64-22.00    23.37-23.47
+Llama story            21.51-21.63    23.21-23.24    21.53-21.92    23.38-23.45
+1.7B  explain          15.04-15.07    12.90-12.91    15.22-15.23    12.90-12.92
+1.7B  story            15.16-15.21    12.31-12.33    15.16-15.17    12.91-12.92
+(npu = CHARSIU_NPU3588_DECODE_CPU unset; cpu = =1; spec = CHARSIU_SPEC=auto,
+plain = 0.) Text stable within each pair of arms; the CPU arms' text
+differs from the NPU arms' (q4_0 blocks against int8 rows), as r464 said.
+
+Plain against plain the CPU wins 0.6B (+22%) and Llama (+8%) and loses
+1.7B (-15%); with speculation, which is the default, the NPU wins every
+cell but one (Llama on the story prompt, where no draft is accepted: CPU
++7%). The CPU's verify passes run the old non-SDOT batched kernels, so
+speculation gains nothing there. Decision: CHARSIU_NPU3588_DECODE_CPU
+stays off by default.
+
+Also measured: single-chunk prompts on 0.6B, the vendor's protocol size:
+119 tokens 205-206 ms, 123 tokens 212-214, 127 tokens 215-220 (vendor
+citation: 128 tokens in 199 ms). The pipeline does not split a one-job
+chunk, so this length is still ~8% behind.

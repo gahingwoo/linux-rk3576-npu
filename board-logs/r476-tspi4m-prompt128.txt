@@ -1,0 +1,29 @@
+r476: RK3588 one-job prompts: buffers sized to the call plus the pipeline on a split chunk, -7% to -10% at ~128 tokens
+====================================================================================================================
+
+2026-12-12, TaishanPi 4M, boot f66e9f63, no fan, no taskset, --spec 0,
+-n 128, 4 interleaved reps. Branch wf/r88-prompt128 (c644ff6): two knobs,
+default off then:
+  CHARSIU_NPU3588_SIZED=1      each batched call's in/out buffer sized to
+                               its bytes (ported from wf/r88-sync-scratch
+                               onto the pipeline's start/finish split)
+  CHARSIU_PREFILL_PIPE_ONE=96  a one-job chunk of 96+ rows is split in
+                               two halves under the prompt pipeline
+
+Prompt ms (r476.txt), text identical in every arm of a prompt:
+                        base       sized      one        both
+  0.6B  119 tok         208-212    200-206    185-190    186-194
+        127 tok         215-219    214-219    199-209    201-204
+        164 tok         260-263    256-260    262-269    256-259
+  Llama 128 tok         306-317    298-306    286-294    277-286
+  1.7B  127 tok         433-442    420-429    412-432    397-402
+charsiu_ppl Qwen3-0.6B: -n 128 one chunk fnv64 7686f861a88c25c8 and -n 164
+a23d90d11e101a9d in all four arms.
+
+PIPELINE LAG with both on, 0.6B 127 tokens, 3 reps: LAG 0 198-200, 1
+200-203, 2 200-202, 3 203-205 ms: flat; 1 stays.
+
+Both made the default (charsiu rk3588/llm, the commit after 5183ef3).
+Against the vendor's citation (128 tokens in 199 ms): 127 tokens in ~200
+ms is 99% of its rate per token; above one job the pipeline keeps us
+ahead (164 tokens 1.57 ms a token).
