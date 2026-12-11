@@ -1,0 +1,45 @@
+r453: WEIGHT_REUSE is exact on the RK3588 and saves nothing
+============================================================
+
+2026-12-11, TaishanPi 4M (RK3588), same boot as r449-r452, rocket-attach.ko,
+performance governor. charsiu rk3588/llm d4ce222 (dev 9fa7f15):
+rk3588_mm.weight_reuse sets CNA_CBUF_CON0 bit 13; the simulator refuses
+the bit unless the previous task of the job held the same weights whole
+in the same weight banks; rk3588_gemm_bench --mblock/--order/--reuse.
+
+Question: a prompt past NPU3588_MMAX (128 rows) runs as two jobs, 128 rows
+and the rest, and both fetch every weight. Put both row blocks in one job
+and let the second skip the weight fetch: does that pay?
+
+Bench: 3 cores, 100 reps, NPU min_freq held at max_freq (1 GHz) for the
+run (the bench does not hold it itself; a first run, not kept, read the
+NPU at 200 MHz under simple_ondemand and was bimodal). M = 164 in blocks
+of 128 + 36, each block's in slack raised to block 0's data banks so all
+tasks have the same split. Script wr.sh, output wr2.txt.
+
+Every run PASS: int32 output equal to the CPU's in every cell, in every
+order, with and without either reuse bit.
+
+Median submit+wait in us, two rounds:
+
+  K x N       128 job + 36 job   block d   tile w    snake dw
+  1024x3072   576+210, 589+213   790 786   922 950   756 819
+  3072x1024   644+250, 597+236   815 863   904 934   868 922
+  1024x2048   375+149, 372+149   543 531   599 598   551 591
+  2048x1024   403+165, 436+168   574 570   645 644   602 591
+
+  block d   every tile of block 0, then of block 1, DATA_REUSE (the backend)
+  tile w    each tile over both blocks, WEIGHT_REUSE on the second;
+            the input changes every task, so no DATA_REUSE
+  snake dw  each tile over the blocks back and forth: every task after
+            the first reuses one operand
+
+Reading:
+- one job for both blocks equals the two jobs it replaces (the per-job
+  cost is not what a prompt pays for here);
+- trading DATA_REUSE for WEIGHT_REUSE (tile w) is 8-17% slower: the
+  input fetch costs more than the weight fetch at these shapes;
+- snake, both bits, is within the spread of block d.
+
+The backend keeps its order and does not set bit 13. The capability stays
+in the emitter, the simulator and the bench.
