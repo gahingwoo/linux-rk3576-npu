@@ -1,0 +1,20 @@
+r460: the nucleus sort on the RK3576: sampled decode +77%, text unchanged
+=========================================================================
+
+2026-12-12, TaishanPi 3M (RK3576), Armbian 7.3.5-edge, boot 2b3870db,
+ondemand governor (Armbian's tuning), no fan; every run waits for the big
+cores to come under 65 C first (temperatures at start and end of each run
+are in r460.txt). Binaries are r459's: base = rk3588/llm e255bc1, head =
+wf/r88-head bf91a60 (the same three commits now on rk3588/llm 39bdeae).
+Qwen3-0.6B-Q4_0, int4 NPU path (CHARSIU_NPU=1 CHARSIU_NPU_QUANT=1
+CHARSIU_NPU_W4V=1), 148-token prompt (first 640 bytes of long.txt),
+-n 128, -t 4, --spec 0, no taskset, 4 interleaved reps.
+
+                     base             head
+  sampled decode     12.98-13.46      23.08-23.91 tok/s   (--temp 0.7 --seed 7)
+  greedy decode      24.01-24.46      24.33-24.99
+  prompt             533-563 ms       519-561 ms
+
+Generated text identical between the arms in both modes (9395942e sampled,
+e1cf7e5a greedy). Sampling was spending about 34 ms a token sorting the
+vocabulary on the A72s; it is now within 4% of greedy.
