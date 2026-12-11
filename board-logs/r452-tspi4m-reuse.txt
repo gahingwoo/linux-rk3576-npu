@@ -1,0 +1,34 @@
+r452: CNA DATA_REUSE on the RK3588 (TaishanPi 4M)
+
+Same boot as r447-r451 (f66e9f63), rocket-attach.ko, NPU IRQs on cpu7,
+performance governor, NPU clock held. charsiu 78866ba (rk3588/llm),
+dev 520d8b3. Raw: r452-tspi4m-reuse/.
+
+CNA_CBUF_CON0 bit 12 (DATA_REUSE, rocket-userspace's cna_desc.data_reuse)
+tells the CNA not to fetch the input again but to read what the previous
+task on the core left in the data banks. charsiu sets it on a task when
+the previous task of the same job on that core read the same input: same
+address, k, w, h, slack, stream and arm. That is the next N tile of a
+slice, or the next member of a group whose members are all one slice
+(q/k/v at K 1024). The first task of every job never reuses. The desk
+simulator now refuses the bit on any task that does not follow such a
+task (input address, CNA_DATA_SIZE0/1 and data bank count compared).
+
+1. Desk: npu3588_host bit-identical with the bit on; charsiu_ppl_r88sim
+   0.6B f0073e7c9771faf8, 2103 of 2694 tasks reusing.
+2. Board, charsiu_ppl --batch -n 64, reuse 1 and 0: the oracle hash on
+   all three models.
+3. run-prompt-ab, three reps interleaved, text hash the same in every arm,
+   no job failed, 10712 of 16802 tasks reusing (0.6B, 164-token arm):
+     164-token  0.6B   336-339 -> 321-325 ms
+                Llama  495-497 -> 470-473
+                1.7B   713-715 -> 679-683
+     157-token  0.6B   312-316 -> 301-303
+                Llama  452-453 -> 427-428
+                1.7B   652-657 -> 616-626
+   Decode unchanged (31.7-31.9 / 20.1 / 13.8 tok/s in both arms).
+Made the default.
+
+Against the vendor citation (Qwen3-0.6B w8a8: 32.9 tok/s decode, 128
+tokens in 199 ms, 1.55 ms a token): decode 31.9 (97%); prompt 164 tokens
+in about 323 ms (1.97 ms a token, 79% of the vendor's rate per token).
