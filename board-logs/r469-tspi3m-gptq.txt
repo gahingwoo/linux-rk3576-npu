@@ -1,0 +1,34 @@
+r469: offline GPTQ int4 on the RK3576: ppl -22% to -36% on three passages, decode the same, prompt +25%
+=======================================================================================================
+
+2026-12-12, TaishanPi 3M (RK3576), boot 2b3870db, Armbian 7.3.5-edge,
+ondemand (Armbian tuning), no fan, every run gated on the big cores under
+65 C. Branch wf/r76-gptq (4e4e83e) from the overnight accuracy sweep:
+tools/gptq_w4g.py keeps the built-in quantiser's scale (absmax / -8, one
+per row per 1024-wide group) and chooses each int4 code by GPTQ against a
+Hessian from calibration activations (1023 tokens of Walden, not in any
+eval text); charsiu reads the codes from a sidecar (CHARSIU_W4_FILE). The
+desk's figures were in a non-A16 configuration; this is the board's own.
+
+Qwen3-0.6B-Q4_0 (md5 45f23a28), int4 NPU path, CHARSIU_NO_WCACHE=1 in
+every arm, -n 300:
+                    A: none                 B: RTN sidecar          C: GPTQ sidecar
+  long.txt          81.4696 bb2f0cc6...     81.4696 bb2f0cc6...     62.7559 66fcc700...
+  long2.txt         136.1497 57e49a83...    136.1497 57e49a83...    105.5704 0e7e8bd1...
+  heldout3.txt      65.5648 892ddb8a...     65.5648 892ddb8a...     41.8717 fde030d3...
+B reproduces A bit for bit on all three (197 tensors supplied, 0 fell
+back): the sidecar path itself changes nothing. C is the GPTQ codes.
+
+charsiu_run, 148-token prompt, -n 128, 3 interleaved reps:
+                 A                     C
+  decode         24.51-24.66 tok/s     24.26-25.19
+  prompt         532-561 ms            687-697
+  staging        4076-4154 ms          9558-9584
+  peak           736 MB                849 MB
+Text differs (as it must). The prompt cost (+25%) and the staging (+5.5 s,
+the built-in quantiser runs and then the sidecar is read, weight cache off
+under the knob) are not explained yet; decode is unchanged.
+
+Caveat from the desk: on Qwen3-1.7B, 512 calibration tokens from one book
+doubled held-out ppl; 2044 tokens from four books gave -27% to -43%. Not
+made a default; opt-in, the user's call.

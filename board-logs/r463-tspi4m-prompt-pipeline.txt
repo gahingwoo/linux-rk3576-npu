@@ -1,0 +1,28 @@
+r463: the prompt pipeline: the NPU projects one half of a chunk while the CPU attends the other
+==============================================================================================
+
+2026-12-12, TaishanPi 4M, boot f66e9f63, rocket-attach.ko, performance
+governor, no fan, no taskset, -t 4, --spec 0, -n 32, 3 interleaved reps.
+Branch wf/r88-prompt-pipeline (89f22e6, on e255bc1) from the overnight
+sweep: a chunk of two jobs' rows runs as halves A and B, each round of B
+lagging A's by LAG, and the CPU stage after one half's round (rope + kv +
+attention, the norms, silu*up) runs while the other half's round is on the
+device. Same jobs, same passes over the weights, every row's arithmetic
+unchanged.
+
+Prompt ms (r463.txt), text identical in every arm:
+                         off          LAG 1        LAG 2        LAG 0
+  0.6B   164 tok         291-295      261-265      261-265      264-265
+         325             646-662      606-613      611-617      611-625
+         120 (one job)   208          208-213      209-210      208
+  Llama  165             412-416      348-355      365-368      374-385
+         325             797-806      729-735      740-748      746-753
+         120             284-285      286          284-287      284-288
+  1.7B   164             595-596      509-539      528-536      541-547
+         325             1194-1204    1093-1114    1092-1113    1122-1137
+         120             416-420      415-422      414-419      416-417
+Decode unchanged in every arm. charsiu_ppl Qwen3-0.6B long.txt -n 160
+--batch CHARSIU_PREFILL_CHUNK=160: fnv64 03c746f55ef4530c, ppl 45.9301,
+pipe on and off (the desk simulator's hash).
+
+r465 measures it stacked on rk3588/llm; see there for the default.

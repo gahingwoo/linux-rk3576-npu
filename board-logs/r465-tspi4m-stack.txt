@@ -1,0 +1,25 @@
+r465: the prompt pipeline stacked on rk3588/llm (with the CPU decode share): both gains hold
+===========================================================================================
+
+2026-12-12, TaishanPi 4M, boot f66e9f63, no fan, no taskset, -t 4,
+--spec 0, -n 64, 3 interleaved reps. Build: rk3588/llm 04b388c (CPU share
+0.35 of decode calls, r462) with the r463 pipeline cherry-picked (conflict
+resolved by carrying the CPU share's state through the pipeline's
+start/finish split). Text identical between arms in every block; charsiu_ppl
+Qwen3-0.6B long.txt -n 160 --batch CHUNK=160 fnv64 03c746f55ef4530c on and
+off.
+
+                         CHARSIU_PREFILL_PIPE=0     =1, LAG 1
+  0.6B  164 tok prompt   292-293 ms                 260-263
+        325              650-663                    610-621
+        decode           34.61-34.81 tok/s          34.70-34.76
+  Llama 165              411-414                    349-357
+        325              788-790                    715-726
+        decode           21.30-21.71                21.33-21.73
+  1.7B  164              590-601                    506-522
+        325              1186-1188                  1094-1109
+        decode           14.69-14.90                14.75-14.84
+
+Made the default on the RK3588. Qwen3-0.6B decode at 34.6-34.8 tok/s and a
+164-token prompt at ~262 ms (1.60 ms a token) against the vendor's
+published 32.9 tok/s and 1.55 ms a token (not run here).

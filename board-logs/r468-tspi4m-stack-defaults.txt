@@ -1,0 +1,26 @@
+r468: the night's RK3588 stack at its defaults
+==============================================
+
+2026-12-12, TaishanPi 4M, boot f66e9f63, no fan, no taskset, -t 4,
+--spec 0, 164-token prompt, -n 64, 3 interleaved reps. new = rk3588/llm
+91f9b4c (CPU decode share 0.35, prompt pipeline on, the r467 staging,
+SDOT CPU kernels, nucleus sort); r465 = the r465 build with the pipeline
+off.
+
+                 new                              r465 (pipe off)
+  0.6B           staging 697-701 ms (1929 cold)   3975-3981
+                 prompt 260-266 ms (306 cold)     291-294
+                 decode 34.59-34.80 tok/s         34.46-34.72
+  Llama          staging 1394-1403                8275-8304
+                 prompt 347-356                   409-410
+                 decode 21.37-21.70               21.27-21.73
+  1.7B           staging 2041-2068                11578-11593
+                 prompt 503-518                   590-610
+                 decode 14.73-14.91               14.69-14.73
+Text identical in every pair (199a8f79, 68bbdd24, bcf0b754, the same as
+r456-r459); charsiu_ppl Qwen3-0.6B long.txt -n 64 --batch fnv64
+f0073e7c9771faf8; sampled (--temp 0.7 --seed 7) text 2b2fa2bd, r459's.
+
+Against the vendor's published Qwen3-0.6B w8a8 figures (32.9 tok/s, 128
+tokens in 199 ms = 1.55 ms a token; not run here): decode 34.7 tok/s
+(105%), prompt 1.60 ms a token (97%). With the rocket attach patch.

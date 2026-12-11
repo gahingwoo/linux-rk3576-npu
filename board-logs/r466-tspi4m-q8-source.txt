@@ -1,0 +1,29 @@
+r466: RK3588 int8 from a Q8_0 file: ppl -6% to -23% on all three models, same speed
+====================================================================================
+
+2026-12-12, TaishanPi 4M, boot f66e9f63, no fan. Build: the r465 stack.
+Lead from the overnight accuracy sweep (wf/r88-source-precision): the NPU
+requantises any gguf to int8, one scale a row, so a Q4_0 file is rounded
+twice. Files: r440 Q4_0 (0.6B ggml-org, Llama pure, 1.7B unsloth) against
+ggml-org Qwen3-0.6B-Q8_0, bartowski Llama-3.2-1B-Instruct-Q8_0, unsloth
+Qwen3-1.7B-Q8_0.
+
+charsiu_ppl, token mode, -n 300 (200 for 1.7B), every fnv64 equal to the
+desk CPU reference's; the --batch run of each Q8_0 file gives the same hash:
+                 long.txt               long2.txt (held out)
+  0.6B  Q4_0     45.1214 f3e73a1f...    79.3270 062d7cfa...
+        Q8_0     37.1589 d57b915d...    61.3644 f6518fea...
+  Llama Q4_0     20.2995 972a8759...    38.8192 cda318fb...
+        Q8_0     18.1106 c882d596...    34.3833 95af87f1...
+  1.7B  Q4_0     22.5855 6e4498a4...    54.9471 1a232467...
+        Q8_0     21.2064 0173eb2e...    49.1081 d60e7ba0...
+On the desk Llama and 1.7B from Q8_0 match the same file run in float
+(17.93, 21.22): the int8 step costs nothing there.
+
+charsiu_run, 164-token prompt, -n 64, 3 interleaved reps (first rep cold):
+decode 34.37-34.79 tok/s both files (0.6B), 21.24-21.78 (Llama),
+14.61-14.85 (1.7B); prompt and staging the same after the first rep; peak
+989 -> 1274 MB, 1914 -> 2503, 2745 -> 3486.
+
+charsiu-get gains qwen3-1.7b-q8 and the Q8_0 rows say so; README dev
+says it. The default model is unchanged.

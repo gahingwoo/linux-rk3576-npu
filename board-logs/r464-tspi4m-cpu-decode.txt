@@ -1,0 +1,30 @@
+r464: RK3588 decode on the A76 from the gguf's own q4_0 (SDOT): +29% on 0.6B, +10% Llama, -12% 1.7B; text changes
+===================================================================================================================
+
+2026-12-12, TaishanPi 4M, boot f66e9f63, no fan, no taskset, -t 4,
+--spec 0. Branch wf/r88-cpu-decode (05d1421 on e255bc1, so without the r462
+CPU share): 89e9524 SDOT q4_0/q8_0/q6_K matvecs (same bits as the old
+kernels), c5f6d20 NEON activation blocks (same bits), 05d1421
+CHARSIU_NPU3588_DECODE_CPU=1 (opt-in): outside a prompt every projection
+and the head run on the CPU from the gguf's own blocks; the prompt stays on
+the NPU.
+
+sdot_exact on the board: same outputs with and without SDOT; one A76,
+3072x1024 q4_0: 681.6 us without SDOT, 300.4 us with.
+
+157-token prompt (first 680 bytes of long.txt), -n 64, 4 interleaved reps:
+                 npu (DECODE_CPU=0)     cpu (=1)        cpu, SDOT=0
+  0.6B decode    1967-1982 ms           1528-1538       2297-2306
+                 (32.3-32.5 tok/s)      (41.6-41.9)     (27.8)
+  Llama          3084-3093 (20.7)       2809-2815 (22.8)  4248-4300
+  1.7B           4503-4528 (14.2)       5101-5192 (12.4)  7223-7292
+  -n 256, 0.6B   8150-8192 (31.3-31.4)  6297-6433 (39.8-40.7)
+Prompt the same in every arm. Text: npu c75cf6b5, cpu c8521e73 (0.6B),
+exactly the desk simulator's prediction for both; cpu = cpu0 on every model.
+
+The CPU arm changes the text (q4_0 blocks against activations in blocks of
+32, not int8 rows against one activation scale); on the desk its decode
+ppl was 1.0-2.5% lower (0.6B 45.19 -> 44.13, n512/prefix 128; Llama 18.86
+-> 18.39). Not made a default: it changes text, and 1.7B loses. The two
+exact commits (SDOT kernels, NEON activation blocks) are worth taking on
+their own: they speed every CPU path on an A76.

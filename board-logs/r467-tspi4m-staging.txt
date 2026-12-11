@@ -1,0 +1,18 @@
+r467: RK3588 staging 5.7x faster: memcpy group packer over the host pool, NEON int8 quantise
+==========================================================================================
+
+2026-12-12, TaishanPi 4M, boot f66e9f63, no fan, no taskset, -n 32. Branch
+wf/r88-load (bc75a04, on 909eb24) from the overnight sweep: the weight
+groups are packed with memcpys on the host pool, and the int8 quantise and
+the Q4_0/Q8_0 row decode are NEON (packed bytes, codes, scales and sums
+byte-identical to the scalar paths in tests/rk3588_pack_group.c,
+quant8_neon.c, row_f32_neon.c). Against the r465 build, pipeline off in
+both:
+
+  staging        base               load
+  Qwen3-0.6B     3975-4864 ms       702-709
+  Llama-3.2-1B   8284-9250          1400-1402
+  Qwen3-1.7B     11600-12614        2039-2105
+Text identical in every pair; prompt, decode and peak memory the same.
+A fresh process reaches its first token 3.3 s (0.6B) to 9.5 s (1.7B)
+sooner.

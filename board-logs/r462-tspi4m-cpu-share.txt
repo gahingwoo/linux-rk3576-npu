@@ -1,0 +1,35 @@
+r462: the A76s take 35% of each decode call's channels: RK3588 decode +3-6%, 0.6B past the vendor's figure
+=========================================================================================================
+
+2026-12-12, TaishanPi 4M, boot f66e9f63, rocket-attach.ko, performance
+governor, no fan (the big cores went from 54 to 75 C over the run; every
+rep runs the f=0 arm first, at its coolest). No taskset, -t 4, 164-token
+prompt, -n 128, greedy, 3 interleaved reps, generated text hashed.
+
+Lead from the overnight sweep, branch wf/r88-hybrid-split (1513628): in a
+decode call each core keeps (1-f) of its channels and the A76 pool computes
+the rest from the tensor's resident int8 rows with SDOT between the submits
+and the waits; the int32 sum of the same codes is exact and the dequant is
+dequant_row's. The branch did not build for the board (GCC 12 will not
+inline vdotq_s32 under a dotprod target attribute); SDOT is now inline asm
+with the assembler told the architecture, still only reached when
+HWCAP_ASIMDDP says the CPU has it.
+
+r462.txt, decode tok/s (CPU's share per call in the log lines):
+                 f=0           0.1           0.2           0.35          0.5           0.2 + head 0.2
+  Qwen3-0.6B     32.03-32.07   32.43-32.79   32.54-32.88   33.51-33.94   33.00-33.46   32.64-33.04
+  Qwen3-1.7B     13.97-14.05   14.07-14.14   14.25-14.40   14.40-14.64   13.82-14.07   14.36-14.42
+Text identical in every arm (c3e4203f, e8fa9222); charsiu_ppl Qwen3-0.6B
+long.txt -n 64 fnv64 f0073e7c9771faf8 at f=0 and f=0.35. Prompt unchanged
+(batched calls are untouched). At 0.35 the CPU's share takes ~127 us a call
+on the 0.6B and ~410 us on the 1.7B: it hides the fixed part of each NPU
+wait, so the gain peaks below 0.5 and is a few percent, not the +45% an
+idle-memory-controller model allowed.
+
+Default set to 0.35 for the layers and 0 for the head (charsiu rk3588/llm).
+r462b.txt, that build, default against CHARSIU_NPU3588_CPU_FRAC=0:
+  Llama-3.2-1B   21.17-21.29 against 20.59-20.64 tok/s, text 5f2feb77 both
+  Qwen3-0.6B     33.26-33.90 against 31.90-31.96, text c3e4203f both
+
+Qwen3-0.6B decode at 33.3-33.9 tok/s is now above the vendor's published
+32.9 (w8a8, its benchmark.md; not run here), with the attach patch.

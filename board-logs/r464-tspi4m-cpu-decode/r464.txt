@@ -1,0 +1,49 @@
+boot f66e9f63 gov performance
+sdot_exact: sdot_exact: kernel SDOT, 0 differing outputs | SDOT=0: sdot_exact: kernel scalar (no dotprod or CHARSIU_CPU_SDOT=0), 0 differing outputs
+bench SDOT=0: q4_0 3072x1024 sdot=0: min 681.6 us, mean 684.4 us, 2.60 GB/s at min
+bench SDOT=1: q4_0 3072x1024 sdot=1: min 300.4 us, mean 305.8 us, 5.89 GB/s at min
+## Qwen3-0.6B-Q4_0
+1 npu c75cf6b5 prompt 157 tok in 299 ms gen 64 tok in 1982 ms, 32.29 tok/s  T=69307
+1 cpu c8521e73 prompt 157 tok in 295 ms gen 64 tok in 1538 ms, 41.60 tok/s  T=72076
+1 cpu0 c8521e73 prompt 157 tok in 299 ms gen 64 tok in 2297 ms, 27.86 tok/s  T=73000
+2 npu c75cf6b5 prompt 157 tok in 299 ms gen 64 tok in 1982 ms, 32.29 tok/s  T=71153
+2 cpu c8521e73 prompt 157 tok in 297 ms gen 64 tok in 1531 ms, 41.81 tok/s  T=73000
+2 cpu0 c8521e73 prompt 157 tok in 296 ms gen 64 tok in 2306 ms, 27.76 tok/s  T=73923
+3 npu c75cf6b5 prompt 157 tok in 300 ms gen 64 tok in 1967 ms, 32.53 tok/s  T=71153
+3 cpu c8521e73 prompt 157 tok in 299 ms gen 64 tok in 1529 ms, 41.87 tok/s  T=73923
+3 cpu0 c8521e73 prompt 157 tok in 311 ms gen 64 tok in 2302 ms, 27.81 tok/s  T=74846
+4 npu c75cf6b5 prompt 157 tok in 297 ms gen 64 tok in 1979 ms, 32.33 tok/s  T=72076
+4 cpu c8521e73 prompt 157 tok in 295 ms gen 64 tok in 1528 ms, 41.88 tok/s  T=74846
+4 cpu0 c8521e73 prompt 157 tok in 305 ms gen 64 tok in 2302 ms, 27.80 tok/s  T=75769
+## Llama-3.2-1B-Instruct-Q4_0-pure
+1 npu b56d0ebc prompt 158 tok in 421 ms gen 64 tok in 3093 ms, 20.69 tok/s  T=71153
+1 cpu 097bb154 prompt 158 tok in 419 ms gen 64 tok in 2809 ms, 22.78 tok/s  T=73923
+1 cpu0 097bb154 prompt 158 tok in 425 ms gen 64 tok in 4248 ms, 15.07 tok/s  T=75769
+2 npu b56d0ebc prompt 158 tok in 421 ms gen 64 tok in 3084 ms, 20.75 tok/s  T=72076
+2 cpu 097bb154 prompt 158 tok in 418 ms gen 64 tok in 2815 ms, 22.74 tok/s  T=74846
+2 cpu0 097bb154 prompt 158 tok in 421 ms gen 64 tok in 4264 ms, 15.01 tok/s  T=76692
+3 npu b56d0ebc prompt 158 tok in 426 ms gen 64 tok in 3084 ms, 20.75 tok/s  T=73000
+3 cpu 097bb154 prompt 158 tok in 419 ms gen 64 tok in 2814 ms, 22.75 tok/s  T=75769
+3 cpu0 097bb154 prompt 158 tok in 425 ms gen 64 tok in 4292 ms, 14.91 tok/s  T=76692
+4 npu b56d0ebc prompt 158 tok in 421 ms gen 64 tok in 3091 ms, 20.71 tok/s  T=73000
+4 cpu 097bb154 prompt 158 tok in 416 ms gen 64 tok in 2813 ms, 22.75 tok/s  T=75769
+4 cpu0 097bb154 prompt 158 tok in 422 ms gen 64 tok in 4300 ms, 14.88 tok/s  T=76692
+## Qwen3-1.7B-Q4_0
+1 npu 08658929 prompt 157 tok in 610 ms gen 64 tok in 4528 ms, 14.13 tok/s  T=73000
+1 cpu 2edee5db prompt 157 tok in 626 ms gen 64 tok in 5101 ms, 12.55 tok/s  T=76692
+1 cpu0 2edee5db prompt 157 tok in 634 ms gen 64 tok in 7292 ms, 8.78 tok/s  T=76692
+2 npu 08658929 prompt 157 tok in 614 ms gen 64 tok in 4519 ms, 14.16 tok/s  T=73000
+2 cpu 2edee5db prompt 157 tok in 622 ms gen 64 tok in 5128 ms, 12.48 tok/s  T=76692
+2 cpu0 2edee5db prompt 157 tok in 627 ms gen 64 tok in 7223 ms, 8.86 tok/s  T=77615
+3 npu 08658929 prompt 157 tok in 611 ms gen 64 tok in 4521 ms, 14.16 tok/s  T=73923
+3 cpu 2edee5db prompt 157 tok in 624 ms gen 64 tok in 5192 ms, 12.33 tok/s  T=76692
+3 cpu0 2edee5db prompt 157 tok in 633 ms gen 64 tok in 7266 ms, 8.81 tok/s  T=77615
+4 npu 08658929 prompt 157 tok in 622 ms gen 64 tok in 4503 ms, 14.21 tok/s  T=73923
+4 cpu 2edee5db prompt 157 tok in 625 ms gen 64 tok in 5145 ms, 12.44 tok/s  T=76692
+4 cpu0 2edee5db prompt 157 tok in 631 ms gen 64 tok in 7231 ms, 8.85 tok/s  T=78538
+## long decode, 0.6B -n 256
+1 npu256 ae6f1db9 prompt 157 tok in 300 ms gen 256 tok in 8192 ms, 31.25 tok/s  T=71153
+1 cpu256 ec32738e prompt 157 tok in 298 ms gen 256 tok in 6433 ms, 39.80 tok/s  T=68384
+2 npu256 ae6f1db9 prompt 157 tok in 300 ms gen 256 tok in 8150 ms, 31.41 tok/s  T=60076
+2 cpu256 ec32738e prompt 157 tok in 294 ms gen 256 tok in 6297 ms, 40.65 tok/s  T=61000
+R464DONE
