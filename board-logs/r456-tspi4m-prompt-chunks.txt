@@ -1,0 +1,48 @@
+r456: RK3588 prompt chunks of one job's rows, cut even: up to 11% off the prompt
+================================================================================
+
+2026-12-11, TaishanPi 4M (RK3588), same boot as r449-r453, rocket-attach.ko,
+performance governor, charsiu holding the NPU clock. tools/rk3588_prompt_ab.sh
+(interleaved arms, generated-text hash per arm). Models Qwen3-0.6B-Q4_0,
+Llama-3.2-1B-Instruct-Q4_0-pure, Qwen3-1.7B-Q4_0.
+
+Where a prompt went (CHARSIU_STAGES, 0.6B, 164 tokens, 315 ms): attention
+on the CPU 24%, gate+up 22%, q k v 17%, down 15%, o 12%; and "164 rows in
+3 chunks": the default chunk was 80, so 80 + 80 + 4, and every chunk is a
+pass over every weight.
+
+1. chunk.txt: CHARSIU_PREFILL_CHUNK 80/128/160/256 at 164 and 157 tokens.
+   Text identical in every arm. 128 (128 + 36) beat 80 by 3.5% (0.6B),
+   5.6% (Llama), 6% (1.7B); 160 (160 + 4; the cap of 160 also clamps 256)
+   lost 6-8%. 157 tokens fit one chunk already: all arms equal.
+2. chunk2.txt: 325 and 520 tokens, 80/96/128/160. 128 best at 325 (-4%,
+   -7%); at 520, 128 is 4 x 128 + 8 and ties 80; 96 a little better; 160
+   worst everywhere.
+3. even.txt: charsiu faf51c4, the default on the RK3588 is now the rows of
+   one job (128) cut even (CHARSIU_PREFILL_EVEN): ceil(n / 128) chunks of
+   about n / k, multiples of four. Arms: new; old (80, greedy); g128 (128,
+   greedy); e96 (96, even). Prompt ms, text identical in every arm:
+
+                       new          old          g128         e96
+   0.6B   164 tok   295-298      323-327      313-316      294-296
+          157       298-302      301-304      296-300      300-307
+          325       673-676      709-710      674-677      678-685
+          520       1255-1278    1268-1277    1268-1277    1275-1279
+   Llama  165       417-422      469-475      444-447      419-420
+          158       423-425      425-427      426-427      425-428
+          324       815-822      906-907      838-843      851-854
+          515       1422-1427    1497-1499    1446-1448    1463-1469
+   1.7B   164       599-604      675-680      633-636      600-601
+          157       616-626      615-617      616-626      616-618
+          325       1225-1238    1362-1364    1241-1267    1280-1283
+          520       2144-2149    2243-2247    2158-2178    2210-2224
+
+   new against old: -9/-11/-11% at ~164 tokens, -5/-10/-10% at ~325,
+   0/-5/-4% at ~520 (the 0.6B cell inside its spread); one-chunk prompts
+   unchanged. Never slower than old outside the spread.
+
+Against the vendor's citation (Qwen3-0.6B w8a8, 128 tokens in 199 ms,
+1.55 ms a token): 164 tokens in about 296 ms is 1.80 ms a token, 86% of
+the vendor's rate (r452: 1.97 ms, 79%).
+
+Default only on the RK3588 backend (s->r88); the RK3576 keeps 80 greedy.
