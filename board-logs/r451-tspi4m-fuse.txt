@@ -1,0 +1,30 @@
+r451: a batched call's slice sums and dequant in one pass (TaishanPi 4M)
+
+Same boot as r447-r450 (f66e9f63), rocket-attach.ko, NPU IRQs on cpu7,
+performance governor, NPU clock held. charsiu b304e66 (rk3588/llm),
+dev 7bc9679.
+Raw: r451-tspi4m-fuse/.
+
+The int32 slice sums of a batched round went to acc on the pool, then a
+second pool pass dequantised acc into Y. Now each four-channel item goes
+from its sum straight through the dequant into Y, the same double
+operations in the same order (deq4). CHARSIU_NPU3588_FUSE_DEQ=0 is the
+control.
+
+1. Desk: npu3588_host bit-identical with FUSE_DEQ 1/0 x NEON 1/0;
+   charsiu_ppl_r88sim 0.6B f0073e7c9771faf8.
+2. Board, charsiu_ppl --batch -n 64, fuse 1 and 0: the oracle hash on
+   all three models (f0073e7c9771faf8, 93b919994e117ea5, 384e13bd1c7b74b2).
+3. run-prompt-ab, three reps interleaved, text hash the same in every arm:
+     164-token  0.6B   356-369 -> 334-351 ms   (rep 2 slow in both arms)
+                Llama  514-519 -> 497-499
+                1.7B   739-744 -> 712-713
+     157-token  0.6B   324-335 -> 310-312
+                Llama  473-476 -> 449-455
+                1.7B   688-691 -> 655-671
+   Decode unchanged (31.2-31.9 / 20.1 / 13.8 tok/s in both arms).
+Kept on by default.
+
+Against the vendor citation (Qwen3-0.6B w8a8: 32.9 tok/s decode, 128
+tokens in 199 ms): decode 31.9 (97%, attach module); prompt 164 tokens in
+about 335 ms, 157 in about 311 ms.
