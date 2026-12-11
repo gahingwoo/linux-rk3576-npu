@@ -1,0 +1,40 @@
+r457: on the RK3588 the pool's workers stay on the A76s outside a prompt
+==========================================================================
+
+2026-12-11, TaishanPi 4M, same boot as r449-r456. charsiu 815d308 (dev cc431fb).
+
+Found while looking for a wider pool for the prompt's CPU attention: every
+A/B since r440 ran under taskset -c 4-7 (tools/rk3588_prompt_ab.sh). The
+default product does not. Without taskset charsiu pins the calling thread
+to the fastest cluster and gave the pool's three workers all eight CPUs
+back (an RK3576 decision: decode was one thread's work there). On the
+RK3588 the host pool does every NPU call's slice sums and dequant, so a
+worker on an A55 slows every token.
+
+First look (charsiu faf51c4, Qwen3-0.6B, 164-token prompt, -n 64, 3 reps):
+  taskset -c 4-7 -t 4   prompt 294-296 ms, decode 31.6-31.8 tok/s
+  taskset -c 0-7 -t 4   prompt 294-296,    decode 29.2-29.3
+  taskset -c 0-7 -t 8   prompt 303-306,    decode 28.6-28.8
+  no taskset -t 4       prompt 294-295,    decode 29.0-29.5
+Eight threads do not help the prompt.
+
+Fix (815d308): on the RK3588 the workers keep the caller's cluster;
+pool_prefill still widens them to the process mask for a batched prompt
+("a batched prompt runs the pool on 8 CPUs, decode on 4").
+CHARSIU_POOL_FAST=0 is the old behaviour; other SoCs unchanged.
+
+pf.txt, no taskset unless named, -t 4, 4 interleaved runs, text identical
+in every arm:
+
+                 new                CHARSIU_POOL_FAST=0     taskset -c 4-7
+  0.6B  decode   31.51-31.69        28.14-28.46             31.50-31.72
+        prompt   294-298 ms         405-461                 292-296
+  Llama decode   20.11-20.13        18.65-18.86             20.06-20.25
+        prompt   419-420            526-642                 418-421
+  1.7B  decode   13.72-13.82        12.73-12.86             13.71-13.80
+        prompt   603-624            767-833                 602-604
+
+The old prompt column is a lottery: the same binary read 294-296 ms for
+the 0.6B in the first look and 405-461 here. The default now reads what
+taskset -c 4-7 reads, so the numbers r449-r456 reported under taskset are
+what a user without taskset gets.
