@@ -1,0 +1,35 @@
+r459: sampling no longer sorts the vocabulary: sampled decode +65% (0.6B), +31% (1.7B)
+=====================================================================================
+
+2026-12-12, TaishanPi 4M, boot f66e9f63, rocket-attach.ko, performance
+governor; no fan from partway through the run (arms interleaved, so all
+arms alike). Branch wf/r88-head from the overnight agent sweep, three
+commits, against rk3588/llm e255bc1 (arm base):
+
+  776b0f2  greedy argmax as two NEON passes (411 -> 12 us a token, desk)
+  f5abf1b  the head's slice sums and dequant in one pool pass in decode
+           (CHARSIU_NPU3588_FUSE_DEQ, default on)
+  bf91a60  a sampled token sorts the top_p nucleus, not all 151936
+           (16.4 -> 0.40 ms a token, desk; 14616 cases identical to the
+           old llama_sample in tests/sample_fast.c)
+
+r459.txt: 164-token prompt, -n 128, -t 4, --spec 0, 3 interleaved reps,
+generated text hashed. Text identical in every arm, greedy and sampled
+(--temp 0.7 --seed 7). charsiu_ppl Qwen3-0.6B long.txt -n 64 --batch:
+fnv64 f0073e7c9771faf8, ppl 59.4125 in both base and head.
+
+                          base               head               head FUSE_DEQ=0
+  0.6B greedy decode      31.07-31.44        31.48-31.75        31.34-31.50 tok/s
+  0.6B sampled decode     18.04-18.08        29.70-29.97
+  1.7B greedy decode      13.91-14.15        14.12-14.22        14.17-14.20
+  1.7B sampled decode     10.55-10.59        13.77-13.82
+
+Sampled decode was paying ~24 ms a token (0.6B) for the qsort of the whole
+vocabulary; now within 6% of greedy. Greedy gains ~1%, at the edge of the
+spread. FUSE_DEQ=0 also turns off the batched fusion (r451), hence its
+prompt (314 vs 296 ms): a control arm, not a regression.
+
+The other branch tried in this round, wf/r88-hybrid-split (1513628, CPU
+takes part of a decode call's channels), does not build for the board: its
+SDOT kernel needs the dotprod target that the buildroot cross compiler is
+not given. Not run.
