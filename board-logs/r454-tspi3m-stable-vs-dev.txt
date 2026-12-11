@@ -1,0 +1,34 @@
+r454: charsiu dev (with today's RK3588 work) on the RK3576 equals stable
+=========================================================================
+
+2026-12-11, TaishanPi 3M (RK3576), Armbian 7.3.5-edge-rockchip64 (Armbian's
+own NPU patch, both cores), boot 24373faf, CPU governor ondemand (not
+changed: no root for this pass). Run by a subagent; raw files in
+r454-tspi3m-stable-vs-dev/.
+
+Arms: A = stable a07234d (v0.2.0), B = dev 520d8b3 (v0.2.0-80), both
+static aarch64 built on the desk. Models copied from the 4M, sha256 equal
+to the desk copies. The RK3576 backend sources (npudev.c, npupool.c,
+npuquant.c, npufp16.c, job.c, regcmd.c, tokenizer.c) are byte-identical
+between the two; what differs is shared code (llama.c attention dispatch,
+headers, Makefile) and the RK3588 backend.
+
+ppl, long.txt -n 64 --batch, CHARSIU_NPU=1 CHARSIU_NPU_QUANT=1
+CHARSIU_NPU_W4V=1 CHARSIU_CPUS=4-7 CHARSIU_THREADS=4, alternated, 3 each:
+
+  Qwen3-0.6B-Q4_0                  115.0806  fnv64 6f3cdb96253fd4a5  6/6 same
+  Llama-3.2-1B-Instruct-Q4_0-pure   25.6427  fnv64 0b482cc1623734cc  6/6 same
+  Qwen3-1.7B-Q4_0                   35.3819  fnv64 e3ec4049d9ddf359  6/6 same
+
+charsiu_run, tests/board_arms.sh, 4 chat prompts, -n 128 -c 1024 --chat
+--temp 0 -t 4, same env, one warmup dropped, 3 interleaved: text identical
+in all 12 cells; decode within both arms' spread in all 12; prompt within
+spread in 11. The 12th (0.6B chat-list, 250 vs 212 ms) was rerun, 1
+warmup + 6 interleaved: 240 [236-255] vs 240.5 [236-253], text the same
+(confirm-summary.txt). No failures, refusals or CPU fallbacks in 144 runs
+and 18 ppl runs.
+
+Seen in both arms, not a difference: "the NPU is SLOW ... correct but
+degraded" in 13/36 A and 7/36 B runs (npudev.c throughput floor, CPU on
+ondemand), and a misprinted out_stride diagnostic (18446744073674.5 MB,
+an unsigned underflow in a print only), pre-existing in stable.

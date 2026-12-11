@@ -1,0 +1,42 @@
+charsiu: Qwen3-0.6B-Q4_0.gguf (qwen3, 28 layers)
+charsiu NPU: could not hold /dev/cpu_dma_latency (Permission denied); deep idle stays allowed, which costs about a quarter of decode
+charsiu: NPU open, routing tensors with n <= 151936, staging 197
+charsiu: pinned to CPUs 4-7, 4 of them
+charsiu: cpu4 governor ondemand, 2208 MHz idle
+charsiu: a batched prompt runs the pool on 8 CPUs, decode on 4 (CHARSIU_PREFILL_WIDE=0 to keep one mask)
+charsiu NPU: 16 tensors staged, 268 ms of which 114 ms adding and 154 ms quantising
+charsiu NPU: 32 tensors staged, 519 ms of which 227 ms adding and 292 ms quantising
+charsiu NPU: 48 tensors staged, 786 ms of which 348 ms adding and 437 ms quantising
+charsiu NPU: 64 tensors staged, 1051 ms of which 467 ms adding and 583 ms quantising
+charsiu NPU: 80 tensors staged, 1291 ms of which 577 ms adding and 715 ms quantising
+charsiu NPU: 96 tensors staged, 1557 ms of which 695 ms adding and 861 ms quantising
+charsiu NPU: 112 tensors staged, 1828 ms of which 817 ms adding and 1011 ms quantising
+charsiu NPU: 128 tensors staged, 2089 ms of which 936 ms adding and 1153 ms quantising
+charsiu NPU: 144 tensors staged, 2352 ms of which 1057 ms adding and 1295 ms quantising
+charsiu NPU: 160 tensors staged, 2634 ms of which 1186 ms adding and 1449 ms quantising
+charsiu NPU: 176 tensors staged, 2913 ms of which 1313 ms adding and 1600 ms quantising
+charsiu NPU: 192 tensors staged, 3165 ms of which 1430 ms adding and 1735 ms quantising
+  63/63  ppl 115.0806                                        charsiu_ppl: logits fnv64 6f3cdb96253fd4a5  nll 0x1.2af99114f0efdp+8
+charsiu NPU: weights are int4, 2 devices
+charsiu spin: 1151 polls, 1038 won without blocking (90%, mean 44 us), 113 fell back (mean 234 us of polling before they did)
+charsiu NPU: early done: 0+0 device waits ended on the words, 0+0 on the fence, 0 calls took the ordinary wait (CHARSIU_NPU_EARLY_DONE)
+charsiu NPU: 197 tensors, 299 slices, 226 submits, 1.32 MB per submit
+charsiu NPU: 233 ms in the hardware path, 1.28 GB/s of weights, 1031 us a submit -- a call issues one per core and waits on both, so that is a CALL's wall clock over 2
+charsiu NPU: of that, 0 ms submitting, 0 ms waiting for the fence (the invalidate is in there), 0 ms summing the slices, 0 ms in the flush
+charsiu NPU: and 0 ms packing the activation, which is ON TOP of the hardware path above; 0 ms was the CPU's own share of the projections, inside the fence window
+charsiu NPU: 234 ms in these calls end to end, so -24 ms of them is neither hardware nor packing
+charsiu NPU: of that, 127 ms was submitting and waiting, and the weights move at 2.34 GB/s against THAT -- the rest of the window is the read back
+charsiu NPU: that remainder is NEGATIVE, so the hardware path and the wall clock are counting different calls -- the rate above is not a fact about the hardware
+charsiu NPU batched: 234 ms in the matmul entry, accounted:
+    prep       1.1 ms    0.5%  buffers, output alloc, the memset of Y
+    pack      25.1 ms   10.7%  gather, quantise, pack into the input BO
+          of which      2.0 ms emitting register streams,      7.2 ms in FINI ioctls,     15.9 ms the packing
+    sub        5.6 ms    2.4%  the submit ioctls
+    fence    121.8 ms   52.0%  waiting on the hardware
+    read      80.1 ms   34.2%  reading the accumulators back
+    scale      0.0 ms    0.0%  the tail per channel scale, ungrouped tensors only (with the fused verify argmax)
+    ----
+    other      0.6 ms    0.3%  unaccounted
+    (10 more allocated ahead, 73.4 ms, at staging by CHARSIU_NPU_PREWARM -- not in prep)
+    input reuse never asked for: no batched call declared its input unchanged
+charsiu: grouped batches: 56 calls of 140 members, 0 fell back to one tensor a call

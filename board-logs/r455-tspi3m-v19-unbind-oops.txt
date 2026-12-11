@@ -1,0 +1,47 @@
+r455: v19 kernel A on the TaishanPi 3M again; core unbind oopses (mainline)
+===========================================================================
+
+2026-12-11, TaishanPi 3M, the same eMMC Armbian install as r454. Kernel A
+of r432 (fork CI run 48192916384: v7.4-rc4 + v19 rocket 1-8 + iommu bank
+fix, rocket.ko md5 e0ee6a36) and r432's test dtb (md5 72f26e66) installed
+beside 7.3.5-edge by v19-install.sh: files copied in, only the Image, dtb
+and uInitrd links moved, nothing of 7.3.5 removed. The first reboot stopped
+in U-Boot (serial noise interrupted autoboot; the user booted it). After
+the run the links were moved back and the board booted 7.3.5 again.
+
+Userspace: charsiu stable a07234d (v0.2.0) static, md5 9a180c80 (r432 used
+a git-archive build, edc01443); Qwen3-0.6B-Q4_0 md5 45f23a28; the seven
+NPU variables of r432's scripts. Scripts are r432's with the home path
+changed (kb.sh, r10.sh, kb2.sh), kb2k.sh = kb2.sh without its unbind half.
+
+Boot b840d6c0:
+  probe: both cores, "Rockchip NPU core 0/1 version: 1179210311"
+  getparam: GETPARAM PASS
+  r10.sh 30 runs, -n 64: fail=0, npu0 off before 30/30, 30 x 2eb9d2be90b1
+    (r432's hash, from a different build of the same tag), timeouts=0
+    iommu=0 serror=0; gen 64 tok in 1210 ms
+  kb.sh: base 231c4c754a2d (r432's); SIGKILL x5 during staging clean, both
+    domains off-0 1.5 s later; after-kill 231c4c754a2d. Its kills 6-10 came
+    after the run had already ended ("No such process"): not a test.
+  kb.sh "unbind core 0 idle": the next process to open the device oopsed:
+      drm_sched_entity_init: called with uninitialized scheduler  (x2)
+      Unable to handle kernel NULL pointer dereference at 0
+      pc : drm_sched_job_arm+0x30/0xd8 [gpu_sched]
+      rocket_ioctl_submit+0x514/0x878 [rocket]
+    and its other thread stuck in D in drm_gem_shmem_vm_close at exit.
+    dmesg.txt. The board stayed up; rebooted to clean it.
+
+Boot c4f1e61a, kb2k.sh: SIGKILL x10 while generating (after 294-611 bytes
+of text): wait rc 137, both domains off-0 1.5 s later each time, no kernel
+messages; after-kill 231c4c754a2d, final -n 64 2eb9d2be90b1.
+
+Why the oops, read from the code (linux-next tree with v19, rocket_drv.c
+and rocket_job.c): rocket_remove() runs rocket_core_fini() on cores[i] and
+then num_cores--, without compacting cores[]. rocket_job_open() builds the
+entity's scheduler list from cores[0 .. num_cores-1]. Remove core 0 of two
+and the list is cores[0] alone: the torn-down scheduler. That is mainline
+rocket's code, not something v19 adds; the RK3588 has the same path.
+r432 ran unbind only on kernel B, whose Arun v4 series reinitialises the
+entities on core removal (rocket_job_reinit_entities), and there it was
+clean. So: v19 (A) is as r432 found it on every path but unbind, and
+unbind needs Arun's fix or its equivalent. Nothing was sent.

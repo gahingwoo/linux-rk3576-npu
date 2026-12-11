@@ -1,0 +1,47 @@
+[  377.722190] drm_sched_entity_init: called with uninitialized scheduler
+[  377.722290] drm_sched_entity_init: called with uninitialized scheduler
+[  377.754788] Unable to handle kernel NULL pointer dereference at virtual address 0000000000000000
+[  377.754798] Mem abort info:
+[  377.754800]   ESR = 0x0000000096000006
+[  377.754803]   EC = 0x25: DABT (current EL), IL = 32 bits
+[  377.754806]   SET = 0, FnV = 0
+[  377.754809]   EA = 0, S1PTW = 0
+[  377.754811]   FSC = 0x06: level 2 translation fault
+[  377.754814] Data abort info:
+[  377.754816]   ISV = 0, ISS = 0x00000006, ISS2 = 0x00000000
+[  377.754819]   CM = 0, WnR = 0, TnD = 0, TagAccess = 0
+[  377.754822]   GCS = 0, Overlay = 0, DirtyBit = 0
+[  377.754824] user pgtable: 4k pages, 48-bit VAs, pgdp=0000000105d08000
+[  377.754828] [0000000000000000] pgd=080000010e6a0403, p4d=080000010e6a0403, pud=080000010e7ac403, pmd=0000000000000000
+[  377.754841] Internal error: Oops: 0000000096000006 [#1]  SMP
+[  377.762187] Modules linked in: qrtr algif_hash algif_skcipher af_alg bnep usb_f_ncm u_ether libcomposite zram brcmfmac_cyw 842_decompress 842_compress lz4hc_compress hci_uart btsdio btqca btrtl btbcm btintel brcmfmac brcmutil bluetooth cfg80211 binfmt_misc rk805_pwrkey rfkill rockchip_vdec v4l2_vp9 v4l2_h264 videobuf2_dma_contig v4l2_mem2mem videobuf2_memops videobuf2_v4l2 rocket videodev gpu_sched videobuf2_common mc snd_soc_simple_card snd_soc_simple_card_utils sch_fq_codel autofs4 btrfs xor libblake2b raid6_pq rtc_hym8563 phy_rockchip_samsung_hdptx rockchip_rng rng_core rockchipdrm dw_hdmi_qp inno_hdmi dw_dp dw_mipi_dsi dw_mipi_dsi2 dw_hdmi analogix_dp drm_display_helper cec drm_dp_aux_bus display_connector adc_keys simpledrm drm_shmem_helper drm_sysfb_helper
+[  377.771594] CPU: 6 UID: 0 PID: 5037 Comm: charsiu_run Not tainted 7.4.0-rc4-bleedingedge-rockchip64 #1 PREEMPT(full) 
+[  377.773715] Hardware name: LCKFB TaishanPi 3M (DT)
+[  377.775320] pstate: 60000005 (nZCv daif -PAN -UAO -TCO -DIT -SSBS BTYPE=--)
+[  377.777118] pc : drm_sched_job_arm+0x30/0xd8 [gpu_sched]
+[  377.778771] lr : drm_sched_job_arm+0x2c/0xd8 [gpu_sched]
+[  377.780418] sp : ffff800088033b70
+[  377.781883] x29: ffff800088033b70 x28: ffff800088033cd8 x27: 0000000000000020
+[  377.783697] x26: 0000000000000004 x25: ffff000004c1b1a0 x24: ffffd339a4e1c590
+[  377.785506] x23: 0000000000000000 x22: ffff00000f05d3c0 x21: ffff0000cb983900
+[  377.787312] x20: ffff0000c44a6418 x19: ffff0000cb983900 x18: 0000000000000000
+[  377.789123] x17: 0000000000000000 x16: 0000000000000000 x15: 0000fffff38dcfa8
+[  377.790923] x14: 0000000000000000 x13: ffff00001ba5bc00 x12: ffff00001ba5b400
+[  377.792730] x11: 0000000000000040 x10: ffff0000c84d5e58 x9 : ffffd339a0988fdc
+[  377.794533] x8 : ffff000004c1b1c0 x7 : ffff0000123f1c00 x6 : ffff0000123f1c00
+[  377.796325] x5 : ffff000004c1b1c0 x4 : 0000000000000000 x3 : 0000000000000000
+[  377.798133] x2 : ffff0000ca134200 x1 : 0000000000000000 x0 : 0000000000000000
+[  377.799926] Call trace:
+[  377.801314]  drm_sched_job_arm+0x30/0xd8 [gpu_sched] (P)
+[  377.802947]  rocket_ioctl_submit+0x514/0x878 [rocket]
+[  377.804565]  drm_ioctl_kernel+0xc8/0x138
+[  377.806084]  drm_ioctl+0x264/0x570
+[  377.807549]  __arm64_sys_ioctl+0xb8/0x118
+[  377.809052]  invoke_syscall+0x5c/0x118
+[  377.810522]  el0_svc_common.constprop.0+0x48/0xf0
+[  377.812068]  do_el0_svc+0x24/0x38
+[  377.813487]  el0_svc+0x38/0x1d0
+[  377.814881]  el0t_64_sync_handler+0xa0/0xe8
+[  377.816369]  el0t_64_sync+0x198/0x1a0
+[  377.817809] Code: aa0003f3 aa1403e0 94000d38 f9400e80 (f9400000) 
+[  377.819435] ---[ end trace 0000000000000000 ]---

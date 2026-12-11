@@ -1,0 +1,132 @@
+board_arms  2026-12-11 19:31:51  lckfb-taishanpi-3m  7.3.5-edge-rockchip64  user gahingwoo
+  boot      24373faf-a1d2-4ef2-93d5-b7238a7b0678
+  governor  policy0 ondemand, policy4 ondemand  (not changed: not root)
+  cpu now   2016000 / 2208000 kHz
+  arm A     /home/gahingwoo/kit-3576-stable/charsiu_run  [v0.2.0, md5 9a180c8038be]
+            env: 
+  arm B     /home/gahingwoo/kit-3576-dev/charsiu_run  [v0.2.0-80-g520d8b3866ee, md5 58a9a4146d14]
+            env: 
+  runner    CHARSIU_NPU=1 CHARSIU_NPU_QUANT=1 CHARSIU_NPU_W4V=1 CHARSIU_CPUS=4-7 -t 4 --temp 0
+  WARNING   dmesg is not readable as gahingwoo: an NPU timeout will NOT be noticed by this round
+  output    /home/gahingwoo/r454-3576/arms
+
+  model     Qwen3-0.6B-Q4_0.gguf  428970080 bytes
+  model     Llama-3.2-1B-Instruct-Q4_0-pure.gguf  703209120 bytes
+  model     Qwen3-1.7B-Q4_0.gguf  1056782912 bytes
+
+prompts: chat-explain chat-story chat-code chat-list
+reps 3 per arm per prompt, -n 128, interleaved A B per prompt, timeout 600 s
+
+== Qwen3-0.6B-Q4_0.gguf
+  warm-up A  (discarded) ok, charsiu: pinned to CPUs 4-7, 4 of them;charsiu: cpu4 governor ondemand, 2208 MHz idle;charsiu NPU: batched calls, the two cores overlapped: 594 MHz at
+  warm-up B  (discarded) ok, charsiu: pinned to CPUs 4-7, 4 of them;charsiu: cpu4 governor ondemand, 2208 MHz idle;charsiu NPU: batched calls, the two cores overlapped: 594 MHz at
+  rep 1  chat-explain  A  decode  26.60 tok/s  prompt    218 ms (39 tok)  gen 128  text e39af813dbcf
+  rep 1  chat-explain  B  decode  24.96 tok/s  prompt    230 ms (39 tok)  gen 128  text e39af813dbcf
+  rep 1  chat-story    A  decode  26.06 tok/s  prompt    231 ms (40 tok)  gen 128  text c04fe152682a
+  rep 1  chat-story    B  decode  25.65 tok/s  prompt    194 ms (40 tok)  gen 128  text c04fe152682a
+  rep 1  chat-code     A  decode  23.61 tok/s  prompt    230 ms (45 tok)  gen 128  text a8e47b64f6a5
+  rep 1  chat-code     B  decode  22.33 tok/s  prompt    245 ms (45 tok)  gen 128  text a8e47b64f6a5
+  rep 1  chat-list     A  decode  25.25 tok/s  prompt    250 ms (41 tok)  gen 128  text 5c5342deb615
+  rep 1  chat-list     B  decode  27.27 tok/s  prompt    218 ms (41 tok)  gen 128  text 5c5342deb615
+  rep 2  chat-explain  A  decode  25.92 tok/s  prompt    199 ms (39 tok)  gen 128  text e39af813dbcf
+  rep 2  chat-explain  B  decode  23.70 tok/s  prompt    195 ms (39 tok)  gen 128  text e39af813dbcf
+  rep 2  chat-story    A  decode  21.41 tok/s  prompt    237 ms (40 tok)  gen 128  text c04fe152682a
+  rep 2  chat-story    B  decode  24.73 tok/s  prompt    227 ms (40 tok)  gen 128  text c04fe152682a
+  rep 2  chat-code     A  decode  23.87 tok/s  prompt    244 ms (45 tok)  gen 128  text a8e47b64f6a5
+  rep 2  chat-code     B  decode  22.70 tok/s  prompt    264 ms (45 tok)  gen 128  text a8e47b64f6a5
+  rep 2  chat-list     A  decode  24.88 tok/s  prompt    241 ms (41 tok)  gen 128  text 5c5342deb615
+  rep 2  chat-list     B  decode  25.18 tok/s  prompt    212 ms (41 tok)  gen 128  text 5c5342deb615
+  rep 3  chat-explain  A  decode  25.28 tok/s  prompt    223 ms (39 tok)  gen 128  text e39af813dbcf
+  rep 3  chat-explain  B  decode  25.79 tok/s  prompt    207 ms (39 tok)  gen 128  text e39af813dbcf
+  rep 3  chat-story    A  decode  25.12 tok/s  prompt    198 ms (40 tok)  gen 128  text c04fe152682a
+  rep 3  chat-story    B  decode  25.73 tok/s  prompt    199 ms (40 tok)  gen 128  text c04fe152682a
+  rep 3  chat-code     A  decode  23.00 tok/s  prompt    218 ms (45 tok)  gen 128  text a8e47b64f6a5
+  rep 3  chat-code     B  decode  23.56 tok/s  prompt    222 ms (45 tok)  gen 128  text a8e47b64f6a5
+  rep 3  chat-list     A  decode  25.32 tok/s  prompt    254 ms (41 tok)  gen 128  text 5c5342deb615
+  rep 3  chat-list     B  decode  24.46 tok/s  prompt    208 ms (41 tok)  gen 128  text 5c5342deb615
+
+== Llama-3.2-1B-Instruct-Q4_0-pure.gguf
+  warm-up A  (discarded) ok, charsiu: pinned to CPUs 4-7, 4 of them;charsiu: cpu4 governor ondemand, 2016 MHz idle;charsiu NPU: batched calls, the two cores overlapped: 594 MHz at
+  warm-up B  (discarded) ok, charsiu: pinned to CPUs 4-7, 4 of them;charsiu: cpu4 governor ondemand, 2016 MHz idle;charsiu NPU: batched calls, the two cores overlapped: 594 MHz at
+  rep 1  chat-explain  A  decode  16.58 tok/s  prompt    380 ms (41 tok)  gen 128  text f5b36308714a
+  rep 1  chat-explain  B  decode  16.48 tok/s  prompt    388 ms (41 tok)  gen 128  text f5b36308714a
+  rep 1  chat-story    A  decode  15.56 tok/s  prompt    417 ms (42 tok)  gen 128  text f86ffb96ad3c
+  rep 1  chat-story    B  decode  15.70 tok/s  prompt    438 ms (42 tok)  gen 128  text f86ffb96ad3c
+  rep 1  chat-code     A  decode  15.72 tok/s  prompt    434 ms (47 tok)  gen 128  text 73fde6268e3e
+  rep 1  chat-code     B  decode  17.11 tok/s  prompt    416 ms (47 tok)  gen 128  text 73fde6268e3e
+  rep 1  chat-list     A  decode  18.12 tok/s  prompt    366 ms (43 tok)  gen 128  text 014ccedd389f
+  rep 1  chat-list     B  decode  18.24 tok/s  prompt    383 ms (43 tok)  gen 128  text 014ccedd389f
+  rep 2  chat-explain  A  decode  16.55 tok/s  prompt    381 ms (41 tok)  gen 128  text f5b36308714a
+  rep 2  chat-explain  B  decode  17.20 tok/s  prompt    394 ms (41 tok)  gen 128  text f5b36308714a
+  rep 2  chat-story    A  decode  17.95 tok/s  prompt    379 ms (42 tok)  gen 128  text f86ffb96ad3c
+  rep 2  chat-story    B  decode  17.47 tok/s  prompt    367 ms (42 tok)  gen 128  text f86ffb96ad3c
+  rep 2  chat-code     A  decode  17.65 tok/s  prompt    367 ms (47 tok)  gen 128  text 73fde6268e3e
+  rep 2  chat-code     B  decode  17.92 tok/s  prompt    390 ms (47 tok)  gen 128  text 73fde6268e3e
+  rep 2  chat-list     A  decode  18.08 tok/s  prompt    390 ms (43 tok)  gen 128  text 014ccedd389f
+  rep 2  chat-list     B  decode  17.45 tok/s  prompt    371 ms (43 tok)  gen 128  text 014ccedd389f
+  rep 3  chat-explain  A  decode  17.32 tok/s  prompt    372 ms (41 tok)  gen 128  text f5b36308714a
+  rep 3  chat-explain  B  decode  17.47 tok/s  prompt    411 ms (41 tok)  gen 128  text f5b36308714a
+  rep 3  chat-story    A  decode  17.66 tok/s  prompt    367 ms (42 tok)  gen 128  text f86ffb96ad3c
+  rep 3  chat-story    B  decode  17.27 tok/s  prompt    378 ms (42 tok)  gen 128  text f86ffb96ad3c
+  rep 3  chat-code     A  decode  17.61 tok/s  prompt    421 ms (47 tok)  gen 128  text 73fde6268e3e
+  rep 3  chat-code     B  decode  16.94 tok/s  prompt    399 ms (47 tok)  gen 128  text 73fde6268e3e
+  rep 3  chat-list     A  decode  17.52 tok/s  prompt    383 ms (43 tok)  gen 128  text 014ccedd389f
+  rep 3  chat-list     B  decode  17.03 tok/s  prompt    381 ms (43 tok)  gen 128  text 014ccedd389f
+
+== Qwen3-1.7B-Q4_0.gguf
+  warm-up A  (discarded) ok, charsiu: pinned to CPUs 4-7, 4 of them;charsiu: cpu4 governor ondemand, 2016 MHz idle;charsiu NPU: batched calls, the two cores overlapped: 594 MHz at
+  warm-up B  (discarded) ok, charsiu: pinned to CPUs 4-7, 4 of them;charsiu: cpu4 governor ondemand, 1800 MHz idle;charsiu NPU: batched calls, the two cores overlapped: 594 MHz at
+  rep 1  chat-explain  A  decode  10.67 tok/s  prompt    721 ms (39 tok)  gen 128  text aeacb1cb98e5
+  rep 1  chat-explain  B  decode  10.90 tok/s  prompt    733 ms (39 tok)  gen 128  text aeacb1cb98e5
+  rep 1  chat-story    A  decode  12.17 tok/s  prompt    682 ms (40 tok)  gen 128  text ab7c0d54ae32
+  rep 1  chat-story    B  decode  12.24 tok/s  prompt    641 ms (40 tok)  gen 128  text ab7c0d54ae32
+  rep 1  chat-code     A  decode  10.84 tok/s  prompt    685 ms (45 tok)  gen 128  text 60d5b3dc1498
+  rep 1  chat-code     B  decode  10.82 tok/s  prompt    761 ms (45 tok)  gen 128  text 60d5b3dc1498
+  rep 1  chat-list     A  decode  11.03 tok/s  prompt    765 ms (41 tok)  gen 128  text e18fc68c6537
+  rep 1  chat-list     B  decode  11.18 tok/s  prompt    742 ms (41 tok)  gen 128  text e18fc68c6537
+  rep 2  chat-explain  A  decode  10.98 tok/s  prompt    743 ms (39 tok)  gen 128  text aeacb1cb98e5
+  rep 2  chat-explain  B  decode  11.01 tok/s  prompt    731 ms (39 tok)  gen 128  text aeacb1cb98e5
+  rep 2  chat-story    A  decode  11.80 tok/s  prompt    729 ms (40 tok)  gen 128  text ab7c0d54ae32
+  rep 2  chat-story    B  decode  12.05 tok/s  prompt    711 ms (40 tok)  gen 128  text ab7c0d54ae32
+  rep 2  chat-code     A  decode  10.76 tok/s  prompt    757 ms (45 tok)  gen 128  text 60d5b3dc1498
+  rep 2  chat-code     B  decode  11.04 tok/s  prompt    753 ms (45 tok)  gen 128  text 60d5b3dc1498
+  rep 2  chat-list     A  decode  10.99 tok/s  prompt    747 ms (41 tok)  gen 128  text e18fc68c6537
+  rep 2  chat-list     B  decode  10.88 tok/s  prompt    757 ms (41 tok)  gen 128  text e18fc68c6537
+  rep 3  chat-explain  A  decode  10.95 tok/s  prompt    629 ms (39 tok)  gen 128  text aeacb1cb98e5
+  rep 3  chat-explain  B  decode  10.28 tok/s  prompt    740 ms (39 tok)  gen 128  text aeacb1cb98e5
+  rep 3  chat-story    A  decode  11.00 tok/s  prompt    720 ms (40 tok)  gen 128  text ab7c0d54ae32
+  rep 3  chat-story    B  decode  11.68 tok/s  prompt    727 ms (40 tok)  gen 128  text ab7c0d54ae32
+  rep 3  chat-code     A  decode  11.20 tok/s  prompt    783 ms (45 tok)  gen 128  text 60d5b3dc1498
+  rep 3  chat-code     B  decode  10.66 tok/s  prompt    768 ms (45 tok)  gen 128  text 60d5b3dc1498
+  rep 3  chat-list     A  decode  11.10 tok/s  prompt    753 ms (41 tok)  gen 128  text e18fc68c6537
+  rep 3  chat-list     B  decode  11.02 tok/s  prompt    752 ms (41 tok)  gen 128  text e18fc68c6537
+
+== Qwen3-0.6B-Q4_0.gguf   (decode tok/s higher is better, prompt ms lower is better;
+   [min-max] is the arm's own spread, Nx is B relative to A, >1 = B faster)
+prompt         ptok  decode A med [min-max]     decode B med [min-max]     decode B/A            prompt ms A / B               prompt B/A            text
+chat-explain     39  25.92 [25.28-26.60] n3     24.96 [23.70-25.79] n3     0.963x within spread  218[199-223] / 207[195-230]   1.053x within spread  TEXT SAME
+chat-story       40  25.12 [21.41-26.06] n3     25.65 [24.73-25.73] n3     1.021x within spread  231[198-237] / 199[194-227]   1.161x within spread  TEXT SAME
+chat-code        45  23.61 [23.00-23.87] n3     22.70 [22.33-23.56] n3     0.961x within spread  230[218-244] / 245[222-264]   0.939x within spread  TEXT SAME
+chat-list        41  25.25 [24.88-25.32] n3     25.18 [24.46-27.27] n3     0.997x within spread  250[241-254] / 212[208-218]   1.179x B FASTER       TEXT SAME
+
+== Llama-3.2-1B-Instruct-Q4_0-pure.gguf   (decode tok/s higher is better, prompt ms lower is better;
+   [min-max] is the arm's own spread, Nx is B relative to A, >1 = B faster)
+prompt         ptok  decode A med [min-max]     decode B med [min-max]     decode B/A            prompt ms A / B               prompt B/A            text
+chat-explain     41  16.58 [16.55-17.32] n3     17.20 [16.48-17.47] n3     1.037x within spread  380[372-381] / 394[388-411]   0.964x within spread  TEXT SAME
+chat-story       42  17.66 [15.56-17.95] n3     17.27 [15.70-17.47] n3     0.978x within spread  379[367-417] / 378[367-438]   1.003x within spread  TEXT SAME
+chat-code        47  17.61 [15.72-17.65] n3     17.11 [16.94-17.92] n3     0.972x within spread  421[367-434] / 399[390-416]   1.055x within spread  TEXT SAME
+chat-list        43  18.08 [17.52-18.12] n3     17.45 [17.03-18.24] n3     0.965x within spread  383[366-390] / 381[371-383]   1.005x within spread  TEXT SAME
+
+== Qwen3-1.7B-Q4_0.gguf   (decode tok/s higher is better, prompt ms lower is better;
+   [min-max] is the arm's own spread, Nx is B relative to A, >1 = B faster)
+prompt         ptok  decode A med [min-max]     decode B med [min-max]     decode B/A            prompt ms A / B               prompt B/A            text
+chat-explain     39  10.95 [10.67-10.98] n3     10.90 [10.28-11.01] n3     0.995x within spread  721[629-743] / 733[731-740]   0.984x within spread  TEXT SAME
+chat-story       40  11.80 [11.00-12.17] n3     12.05 [11.68-12.24] n3     1.021x within spread  720[682-729] / 711[641-727]   1.013x within spread  TEXT SAME
+chat-code        45  10.84 [10.76-11.20] n3     10.82 [10.66-11.04] n3     0.998x within spread  757[685-783] / 761[753-768]   0.995x within spread  TEXT SAME
+chat-list        41  11.03 [10.99-11.10] n3     11.02 [10.88-11.18] n3     0.999x within spread  753[747-765] / 752[742-757]   1.001x within spread  TEXT SAME
+
+== verdict  (A = /home/gahingwoo/kit-3576-stable/charsiu_run, B = /home/gahingwoo/kit-3576-dev/charsiu_run; boot 24373faf, 3 reps interleaved A B)
+  Qwen3-0.6B-Q4_0.gguf: text identical on all 4 prompts; decode: no measurable difference on 4 compared; prompt MIXED: 0 slower, 1 faster, 3 within spread or n<3
+  Llama-3.2-1B-Instruct-Q4_0-pure.gguf: text identical on all 4 prompts; decode: no measurable difference on 4 compared; prompt: no measurable difference on 4 compared
+  Qwen3-1.7B-Q4_0.gguf: text identical on all 4 prompts; decode: no measurable difference on 4 compared; prompt: no measurable difference on 4 compared
+  per-run files: /home/gahingwoo/r454-3576/arms
