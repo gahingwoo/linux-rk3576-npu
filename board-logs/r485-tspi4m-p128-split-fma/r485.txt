@@ -1,0 +1,143 @@
+fixed: CHARSIU_NPU=1 CHARSIU_NPU_QUANT=1 CHARSIU_NPU_W4V=0 CHARSIU_NPU3588_CORES=3 CHARSIU_NPU3588_SIZED=1 CHARSIU_PREFILL_PIPE=1 CHARSIU_PREFILL_PIPE_ONE=96 CHARSIU_PREFILL_PIPE_LAG=1
+== end to end, prompt ms and text sha (-n 32, --spec 0, -t 4)
+1 def text 8c021b6e prompt 127 tok in 206 ms
+1 s60 text 8c021b6e prompt 127 tok in 209 ms
+1 s66 text 8c021b6e prompt 127 tok in 206 ms
+1 s72 text 8c021b6e prompt 127 tok in 219 ms
+1 narrow text 8c021b6e prompt 127 tok in 211 ms
+1 fma text da20d287 prompt 127 tok in 196 ms
+1 fma66 text da20d287 prompt 127 tok in 207 ms
+2 def text 8c021b6e prompt 127 tok in 209 ms
+2 s60 text 8c021b6e prompt 127 tok in 211 ms
+2 s66 text 8c021b6e prompt 127 tok in 208 ms
+2 s72 text 8c021b6e prompt 127 tok in 219 ms
+2 narrow text 8c021b6e prompt 127 tok in 205 ms
+2 fma text da20d287 prompt 127 tok in 197 ms
+2 fma66 text da20d287 prompt 127 tok in 202 ms
+3 def text 8c021b6e prompt 127 tok in 207 ms
+3 s60 text 8c021b6e prompt 127 tok in 212 ms
+3 s66 text 8c021b6e prompt 127 tok in 210 ms
+3 s72 text 8c021b6e prompt 127 tok in 225 ms
+3 narrow text 8c021b6e prompt 127 tok in 205 ms
+3 fma text da20d287 prompt 127 tok in 199 ms
+3 fma66 text da20d287 prompt 127 tok in 202 ms
+4 def text 8c021b6e prompt 127 tok in 203 ms
+4 s60 text 8c021b6e prompt 127 tok in 267 ms
+4 s66 text 8c021b6e prompt 127 tok in 312 ms
+4 s72 text 8c021b6e prompt 127 tok in 221 ms
+4 narrow text 8c021b6e prompt 127 tok in 209 ms
+4 fma text da20d287 prompt 127 tok in 199 ms
+4 fma66 text da20d287 prompt 127 tok in 207 ms
+== attention in the unsplit chunk, exact against fused (CHARSIU_STAGES; 2 reps each, read rep 2)
+stages fma=0 rep 1 prompt 127 tok in 219 ms | 1.65 ms a row (211 ms; 0 ms of staging excluded) |  attention 0.38 ms a row 23.3%
+stages fma=1 rep 1 prompt 127 tok in 222 ms | 1.66 ms a row (213 ms; 0 ms of staging excluded) |  attention 0.33 ms a row 20.1%
+stages fma=0 rep 2 prompt 127 tok in 221 ms | 1.66 ms a row (213 ms; 0 ms of staging excluded) |  attention 0.39 ms a row 23.5%
+stages fma=1 rep 2 prompt 127 tok in 215 ms | 1.61 ms a row (206 ms; 0 ms of staging excluded) |  attention 0.33 ms a row 20.7%
+== ppl fnv64 (exact arms must print 7686f861a88c25c8, r482)
+ppl def fnv64 7686f861a88c25c8 ppl 41.4100 
+ppl s60 fnv64 7686f861a88c25c8 ppl 41.4100 
+ppl s66 fnv64 7686f861a88c25c8 ppl 41.4100 
+ppl s72 fnv64 7686f861a88c25c8 ppl 41.4100 
+ppl narrow fnv64 7686f861a88c25c8 ppl 41.4100 
+ppl fma fnv64 0bb7d85d54880312 ppl 41.6190 
+ppl fma66 fnv64 0bb7d85d54880312 ppl 41.6190 
+== chat check, greedy, default against CHARSIU_ATTN_PV_FMA=1 (the text of any pair that differs is printed)
+chat 1 def 5b48e973 fma b3f169fa DIFFER
+--- def
+<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+What is the capital of France, and what is it famous for?<|im_end|>
+<|im_start|>assistant
+<think>
+Okay, the user is asking about the capital of France. I know that France's capital is Paris, right? But they might not know that it's famous for something. Let me think. Oh, right! Paris is famous for being home to the French Revolution. That's a big part of the country's history. So, the capital is Paris, and it's known for its revolutionary history. I should make sure to mention that. Also, maybe the user
+
+--- fma
+<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+What is the capital of France, and what is it famous for?<|im_end|>
+<|im_start|>assistant
+<think>
+Okay, the user is asking about the capital of France and what it's famous for. Let me start by recalling, France's capital is Paris. Now, what's famous about Paris? Well, it's a city that's got a lot of history. The Eiffel Tower is a big one. Also, there's the Louvre Museum, which is a cultural landmark. But wait, the user might be looking for more details. Maybe they want to know
+
+chat 2 def 8a50bb2c fma 5819acd0 DIFFER
+--- def
+<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+Write a short Python function that reverses a string.<|im_end|>
+<|im_start|>assistant
+<think>
+Okay, I need to write a short Python function that reverses a string. Let me think about how to approach this.
+
+First, in Python, strings are immutable, so you can't modify them in place. But maybe I can create a list of characters from the string and then reverse that list. That way, the list is in reverse order, and then I can join them back into a string.
+
+So, for example, if the input is "hello",
+
+--- fma
+<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+Write a short Python function that reverses a string.<|im_end|>
+<|im_start|>assistant
+<think>
+Okay, I need to write a Python function that reverses a string. Let me think about how to approach this.
+
+First, how do you reverse a string in Python? Oh right, you can use slicing. Like s[::-1], which starts from the end and goes to the beginning. That's a straightforward way.
+
+But wait, what about strings with special characters? Like if the input is a string with non-alphanumeric characters, slicing would handle them as well
+
+chat 3 def 6fea987d fma c7910cb1 DIFFER
+--- def
+<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+Explain in three sentences why the sky is blue.<|im_end|>
+<|im_start|>assistant
+<think>
+Okay, the user wants me to explain why the sky is blue in three sentences. Let me start by recalling the basic reason. I know that the sky is blue because of the way light interacts with the Earth's atmosphere. But how to explain that clearly?
+
+First, maybe mention the Earth's atmosphere. The atmosphere bends light, making colors appear blue. That's a common explanation. Then, I can talk about how the atmosphere bends light, which is why we see
+
+--- fma
+<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+Explain in three sentences why the sky is blue.<|im_end|>
+<|im_start|>assistant
+<think>
+Okay, so the user wants me to explain why the sky is blue in three sentences. Let me start by recalling the basic reason. I know that the sky is blue because of the way light travels. But wait, how does that work exactly? Maybe it's about the color of the light. Like, when you look at the sky, you're seeing the blue light that comes from the sun. But then, why is that light blue? Oh right, because
+
+== long prompts (r483b: 445 tok 922 ms, 878 tok 2529 ms, 1754 tok 7969 ms; attention grows as n^2)
+long 1 2220 def text 476e3249 prompt 512 tok in 1161 ms
+long 1 2220 narrow text 476e3249 prompt 512 tok in 1126 ms
+long 1 2220 fma text 953d2fe8 prompt 512 tok in 1015 ms
+long 1 4525 def text d9d1e1b1 prompt 1023 tok in 3227 ms
+long 1 4525 narrow text d9d1e1b1 prompt 1023 tok in 3182 ms
+long 1 4525 fma text 838d62d8 prompt 1023 tok in 2772 ms
+long 1 8400 def text 3befcbb9 prompt 2049 tok in 10428 ms
+long 1 8400 narrow text 3befcbb9 prompt 2049 tok in 10394 ms
+long 1 8400 fma text 1d61f5ee prompt 2049 tok in 8675 ms
+long 2 2220 def text 476e3249 prompt 512 tok in 1120 ms
+long 2 2220 narrow text 476e3249 prompt 512 tok in 1108 ms
+long 2 2220 fma text 953d2fe8 prompt 512 tok in 1003 ms
+long 2 4525 def text d9d1e1b1 prompt 1023 tok in 3200 ms
+long 2 4525 narrow text d9d1e1b1 prompt 1023 tok in 3193 ms
+long 2 4525 fma text 838d62d8 prompt 1023 tok in 2770 ms
+long 2 8400 def text 3befcbb9 prompt 2049 tok in 10410 ms
+long 2 8400 narrow text 3befcbb9 prompt 2049 tok in 10407 ms
+long 2 8400 fma text 1d61f5ee prompt 2049 tok in 8672 ms
+long 3 2220 def text 476e3249 prompt 512 tok in 1130 ms
+long 3 2220 narrow text 476e3249 prompt 512 tok in 1127 ms
+long 3 2220 fma text 953d2fe8 prompt 512 tok in 1012 ms
+long 3 4525 def text d9d1e1b1 prompt 1023 tok in 3183 ms
+long 3 4525 narrow text d9d1e1b1 prompt 1023 tok in 3205 ms
+long 3 4525 fma text 838d62d8 prompt 1023 tok in 2761 ms
+long 3 8400 def text 3befcbb9 prompt 2049 tok in 10378 ms
+long 3 8400 narrow text 3befcbb9 prompt 2049 tok in 10413 ms
+long 3 8400 fma text 1d61f5ee prompt 2049 tok in 8668 ms
+== stage table at the longest prompt, exact against fused (1 rep each after the timing arms)
+stages 8400 fma=0 prompt 2049 tok in 10632 ms | 5.15 ms a row (10576 ms; 0 ms of staging excluded) |  attention 3.96 ms a row 76.9%
+stages 8400 fma=1 prompt 2049 tok in 8912 ms | 4.32 ms a row (8855 ms; 0 ms of staging excluded) |  attention 3.12 ms a row 72.2%
+P128SPLITDONE
