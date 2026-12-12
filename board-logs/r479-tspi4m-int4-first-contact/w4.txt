@@ -1,0 +1,131 @@
+# r479: RK3588 int4 arm first board contact (wf/orli-ideas 2f852a5), TaishanPi 4M, no fan
+# v0.2.0-76-gc4db461217f2 reps 50 2026-12-12T02:22:39Z 7.3.8-edge-rockchip64
+# npu clock held at 1000000000 (min_freq was 200000000)
+## A: does it compute, and the nibble order
+# temp 42538 mC 02:22:39
+exact: 0 of 64 cells wrong, 63 distinct, rotated reference 64 wrong
+w4probe K=128 N=64 M=1 kslice=128 stream=0 cores=1 nib=hh out=16 wdist=q4 reuse=0 tasks=1 PASS submit+wait med 81 min 77 us, weights 0.05 GB/s (int4 bytes), 81.4 us a task
+# nibble order: hh
+# temp 42538 mC 02:22:39
+exact: 0 of 1024 cells wrong, 1012 distinct, rotated reference 1024 wrong
+w4probe K=1024 N=1024 M=1 kslice=1024 stream=0 cores=1 nib=hh out=16 wdist=q4 reuse=0 tasks=2 PASS submit+wait med 195 min 165 us, weights 2.69 GB/s (int4 bytes), 97.4 us a task
+# temp 42538 mC 02:22:39
+exact: 0 of 1024 cells wrong, 1012 distinct, rotated reference 1024 wrong
+w4probe K=1024 N=1024 M=1 kslice=1024 stream=4096 cores=1 nib=hh out=16 wdist=q4 reuse=0 tasks=1 PASS submit+wait med 172 min 117 us, weights 3.05 GB/s (int4 bytes), 172.1 us a task
+## B: the accumulator's width
+# temp 42538 mC 02:22:39
+exact: 0 of 1024 cells wrong, 1 distinct, rotated reference 0 wrong
+w4probe K=512 N=1024 M=1 kslice=512 stream=4096 cores=1 nib=hh out=16 wdist=max reuse=0 tasks=1 PASS submit+wait med 93 min 93 us, weights 2.82 GB/s (int4 bytes), 93.0 us a task
+# temp 42538 mC 02:22:39
+exact: 1024 of 1024 cells wrong, 774 distinct, rotated reference 1024 wrong
+w4probe K=1024 N=1024 M=1 kslice=1024 stream=4096 cores=1 nib=hh out=32 wdist=q4 tasks=1 FAIL: the output is not the CPU's
+# int32 out with partials past int16: NOT exact or not legal
+## C: the backend's shapes
+# temp 42538 mC 02:22:39
+exact: 0 of 65536 cells wrong, 33293 distinct, rotated reference 65534 wrong
+w4probe K=1024 N=1024 M=64 kslice=1024 stream=4096 cores=3 nib=hh out=16 wdist=q4 reuse=0 tasks=1,1,1 PASS submit+wait med 154 min 148 us, weights 3.40 GB/s (int4 bytes), 154.0 us a task
+# temp 43461 mC 02:22:39
+exact: 0 of 65536 cells wrong, 42871 distinct, rotated reference 65536 wrong
+w4probe K=3072 N=1024 M=64 kslice=512 stream=4096 cores=3 nib=hh out=16 wdist=q4 reuse=0 tasks=6,6,6 PASS submit+wait med 490 min 282 us, weights 3.21 GB/s (int4 bytes), 81.6 us a task
+# temp 43461 mC 02:22:40
+exact: 0 of 6144 cells wrong, 5675 distinct, rotated reference 6144 wrong
+w4probe K=1024 N=6144 M=1 kslice=512 stream=4096 cores=3 nib=hh out=16 wdist=q4 reuse=1 tasks=2,2,2 PASS submit+wait med 338 min 306 us, weights 9.30 GB/s (int4 bytes), 169.2 us a task
+# temp 43461 mC 02:22:40
+exact: 0 of 8192 cells wrong, 7400 distinct, rotated reference 8192 wrong
+w4probe K=1024 N=1024 M=8 kslice=1024 stream=0 cores=3 nib=hh out=16 wdist=q4 reuse=0 tasks=1,1,1 PASS submit+wait med 144 min 137 us, weights 3.65 GB/s (int4 bytes), 143.8 us a task
+# temp 43461 mC 02:22:40
+exact: 0 of 4096 cells wrong, 3960 distinct, rotated reference 4096 wrong
+w4probe K=2048 N=2048 M=2 kslice=512 stream=4096 cores=2 nib=hh out=16 wdist=q4 reuse=0 tasks=4,4 PASS submit+wait med 174 min 159 us, weights 12.02 GB/s (int4 bytes), 43.6 us a task
+## D: the price against int8 (A B A B), M = 1, three cores, streamed, slice 512
+# temp 43461 mC 02:22:40
+exact: 0 of 2048 int32 cells wrong, 2042 distinct, rotated reference 2048 wrong
+bench K=1024 N=2048 M=1 layout=w w=4 h=1 cores=3 kslice=1024 stream=4096 kdiag=0 queue=1 mblock=1 order=block reuse=none reused=0/3 tasks=1,1,1 PASS submit+wait med 97 min 91 us (97.1 us a job), 21.6 GMAC/s, weights 21.59 GB/s, 97.1 us a task; fini out 3; prep in+reg 4; fini in+reg 3 us (med of 50)
+# temp 43461 mC 02:22:40
+exact: 0 of 2048 cells wrong, 1986 distinct, rotated reference 2048 wrong
+w4probe K=1024 N=2048 M=1 kslice=512 stream=4096 cores=3 nib=hh out=16 wdist=q4 reuse=0 tasks=2,2,2 PASS submit+wait med 65 min 61 us, weights 16.12 GB/s (int4 bytes), 32.5 us a task
+# temp 43461 mC 02:22:40
+exact: 0 of 2048 int32 cells wrong, 2042 distinct, rotated reference 2048 wrong
+bench K=1024 N=2048 M=1 layout=w w=4 h=1 cores=3 kslice=1024 stream=4096 kdiag=0 queue=1 mblock=1 order=block reuse=none reused=0/3 tasks=1,1,1 PASS submit+wait med 94 min 86 us (93.6 us a job), 22.4 GMAC/s, weights 22.40 GB/s, 93.6 us a task; fini out 3; prep in+reg 4; fini in+reg 3 us (med of 50)
+# temp 43461 mC 02:22:40
+exact: 0 of 2048 cells wrong, 1986 distinct, rotated reference 2048 wrong
+w4probe K=1024 N=2048 M=1 kslice=512 stream=4096 cores=3 nib=hh out=16 wdist=q4 reuse=0 tasks=2,2,2 PASS submit+wait med 66 min 60 us, weights 15.84 GB/s (int4 bytes), 33.1 us a task
+# temp 43461 mC 02:22:40
+exact: 0 of 1024 int32 cells wrong, 1023 distinct, rotated reference 1024 wrong
+bench K=1024 N=1024 M=1 layout=w w=4 h=1 cores=3 kslice=1024 stream=4096 kdiag=0 queue=1 mblock=1 order=block reuse=none reused=0/3 tasks=1,1,1 PASS submit+wait med 67 min 64 us (66.8 us a job), 15.7 GMAC/s, weights 15.70 GB/s, 66.8 us a task; fini out 3; prep in+reg 4; fini in+reg 3 us (med of 50)
+# temp 43461 mC 02:22:40
+exact: 0 of 1024 cells wrong, 1012 distinct, rotated reference 1024 wrong
+w4probe K=1024 N=1024 M=1 kslice=512 stream=4096 cores=3 nib=hh out=16 wdist=q4 reuse=0 tasks=2,2,2 PASS submit+wait med 50 min 47 us, weights 10.51 GB/s (int4 bytes), 24.9 us a task
+# temp 43461 mC 02:22:40
+exact: 0 of 1024 int32 cells wrong, 1023 distinct, rotated reference 1024 wrong
+bench K=1024 N=1024 M=1 layout=w w=4 h=1 cores=3 kslice=1024 stream=4096 kdiag=0 queue=1 mblock=1 order=block reuse=none reused=0/3 tasks=1,1,1 PASS submit+wait med 65 min 55 us (65.0 us a job), 16.1 GMAC/s, weights 16.12 GB/s, 65.0 us a task; fini out 3; prep in+reg 4; fini in+reg 3 us (med of 50)
+# temp 43461 mC 02:22:40
+exact: 0 of 1024 cells wrong, 1012 distinct, rotated reference 1024 wrong
+w4probe K=1024 N=1024 M=1 kslice=512 stream=4096 cores=3 nib=hh out=16 wdist=q4 reuse=0 tasks=2,2,2 PASS submit+wait med 64 min 56 us, weights 8.21 GB/s (int4 bytes), 31.9 us a task
+# temp 43461 mC 02:22:40
+exact: 0 of 1024 int32 cells wrong, 1023 distinct, rotated reference 1024 wrong
+bench K=2048 N=1024 M=1 layout=w w=4 h=1 cores=3 kslice=1024 stream=4096 kdiag=0 queue=1 mblock=1 order=block reuse=none reused=0/6 tasks=2,2,2 PASS submit+wait med 105 min 102 us (104.7 us a job), 20.0 GMAC/s, weights 20.03 GB/s, 52.4 us a task; fini out 3; prep in+reg 4; fini in+reg 3 us (med of 50)
+# temp 43461 mC 02:22:40
+exact: 0 of 1024 cells wrong, 1015 distinct, rotated reference 1024 wrong
+w4probe K=2048 N=1024 M=1 kslice=512 stream=4096 cores=3 nib=hh out=16 wdist=q4 reuse=0 tasks=4,4,4 PASS submit+wait med 85 min 78 us, weights 12.31 GB/s (int4 bytes), 21.3 us a task
+# temp 43461 mC 02:22:40
+exact: 0 of 1024 int32 cells wrong, 1023 distinct, rotated reference 1024 wrong
+bench K=2048 N=1024 M=1 layout=w w=4 h=1 cores=3 kslice=1024 stream=4096 kdiag=0 queue=1 mblock=1 order=block reuse=none reused=0/6 tasks=2,2,2 PASS submit+wait med 104 min 99 us (104.4 us a job), 20.1 GMAC/s, weights 20.08 GB/s, 52.2 us a task; fini out 3; prep in+reg 4; fini in+reg 3 us (med of 50)
+# temp 43461 mC 02:22:41
+exact: 0 of 1024 cells wrong, 1015 distinct, rotated reference 1024 wrong
+w4probe K=2048 N=1024 M=1 kslice=512 stream=4096 cores=3 nib=hh out=16 wdist=q4 reuse=0 tasks=4,4,4 PASS submit+wait med 85 min 78 us, weights 12.31 GB/s (int4 bytes), 21.3 us a task
+# temp 43461 mC 02:22:41
+exact: 0 of 6144 int32 cells wrong, 6111 distinct, rotated reference 6144 wrong
+bench K=1024 N=6144 M=1 layout=w w=4 h=1 cores=3 kslice=1024 stream=4096 kdiag=0 queue=1 mblock=1 order=block reuse=none reused=0/3 tasks=1,1,1 PASS submit+wait med 271 min 223 us (271.3 us a job), 23.2 GMAC/s, weights 23.19 GB/s, 271.3 us a task; fini out 4; prep in+reg 4; fini in+reg 3 us (med of 50)
+# temp 44384 mC 02:22:41
+exact: 0 of 6144 cells wrong, 5675 distinct, rotated reference 6144 wrong
+w4probe K=1024 N=6144 M=1 kslice=512 stream=4096 cores=3 nib=hh out=16 wdist=q4 reuse=0 tasks=2,2,2 PASS submit+wait med 131 min 127 us, weights 23.97 GB/s (int4 bytes), 65.6 us a task
+# temp 43461 mC 02:22:41
+exact: 0 of 6144 int32 cells wrong, 6111 distinct, rotated reference 6144 wrong
+bench K=1024 N=6144 M=1 layout=w w=4 h=1 cores=3 kslice=1024 stream=4096 kdiag=0 queue=1 mblock=1 order=block reuse=none reused=0/3 tasks=1,1,1 PASS submit+wait med 272 min 223 us (272.4 us a job), 23.1 GMAC/s, weights 23.09 GB/s, 272.4 us a task; fini out 4; prep in+reg 4; fini in+reg 3 us (med of 50)
+# temp 44384 mC 02:22:41
+exact: 0 of 6144 cells wrong, 5675 distinct, rotated reference 6144 wrong
+w4probe K=1024 N=6144 M=1 kslice=512 stream=4096 cores=3 nib=hh out=16 wdist=q4 reuse=0 tasks=2,2,2 PASS submit+wait med 133 min 127 us, weights 23.70 GB/s (int4 bytes), 66.4 us a task
+# temp 43461 mC 02:22:41
+exact: 0 of 1024 int32 cells wrong, 1024 distinct, rotated reference 1024 wrong
+bench K=3072 N=1024 M=1 layout=w w=4 h=1 cores=3 kslice=1024 stream=4096 kdiag=0 queue=1 mblock=1 order=block reuse=none reused=0/9 tasks=3,3,3 PASS submit+wait med 147 min 144 us (146.7 us a job), 21.4 GMAC/s, weights 21.44 GB/s, 48.9 us a task; fini out 4; prep in+reg 5; fini in+reg 4 us (med of 50)
+# temp 43461 mC 02:22:41
+exact: 0 of 1024 cells wrong, 1018 distinct, rotated reference 1024 wrong
+w4probe K=3072 N=1024 M=1 kslice=512 stream=4096 cores=3 nib=hh out=16 wdist=q4 reuse=0 tasks=6,6,6 PASS submit+wait med 122 min 116 us, weights 12.87 GB/s (int4 bytes), 20.4 us a task
+# temp 44384 mC 02:22:41
+exact: 0 of 1024 int32 cells wrong, 1024 distinct, rotated reference 1024 wrong
+bench K=3072 N=1024 M=1 layout=w w=4 h=1 cores=3 kslice=1024 stream=4096 kdiag=0 queue=1 mblock=1 order=block reuse=none reused=0/9 tasks=3,3,3 PASS submit+wait med 147 min 138 us (146.7 us a job), 21.4 GMAC/s, weights 21.44 GB/s, 48.9 us a task; fini out 3; prep in+reg 5; fini in+reg 4 us (med of 50)
+# temp 43461 mC 02:22:41
+exact: 0 of 1024 cells wrong, 1018 distinct, rotated reference 1024 wrong
+w4probe K=3072 N=1024 M=1 kslice=512 stream=4096 cores=3 nib=hh out=16 wdist=q4 reuse=0 tasks=6,6,6 PASS submit+wait med 123 min 115 us, weights 12.81 GB/s (int4 bytes), 20.5 us a task
+# temp 44384 mC 02:22:41
+exact: 0 of 12288 int32 cells wrong, 12206 distinct, rotated reference 12288 wrong
+bench K=2048 N=12288 M=1 layout=w w=4 h=1 cores=3 kslice=1024 stream=4096 kdiag=0 queue=1 mblock=1 order=block reuse=none reused=0/6 tasks=2,2,2 PASS submit+wait med 912 min 809 us (911.8 us a job), 27.6 GMAC/s, weights 27.60 GB/s, 455.9 us a task; fini out 8; prep in+reg 4; fini in+reg 3 us (med of 50)
+# temp 44384 mC 02:22:42
+exact: 0 of 12288 cells wrong, 11006 distinct, rotated reference 12288 wrong
+w4probe K=2048 N=12288 M=1 kslice=512 stream=4096 cores=3 nib=hh out=16 wdist=q4 reuse=0 tasks=4,4,4 PASS submit+wait med 557 min 448 us, weights 22.59 GB/s (int4 bytes), 139.3 us a task
+# temp 44384 mC 02:22:42
+exact: 0 of 12288 int32 cells wrong, 12206 distinct, rotated reference 12288 wrong
+bench K=2048 N=12288 M=1 layout=w w=4 h=1 cores=3 kslice=1024 stream=4096 kdiag=0 queue=1 mblock=1 order=block reuse=none reused=0/6 tasks=2,2,2 PASS submit+wait med 909 min 812 us (909.1 us a job), 27.7 GMAC/s, weights 27.68 GB/s, 454.6 us a task; fini out 8; prep in+reg 4; fini in+reg 3 us (med of 50)
+# temp 44384 mC 02:22:42
+exact: 0 of 12288 cells wrong, 11006 distinct, rotated reference 12288 wrong
+w4probe K=2048 N=12288 M=1 kslice=512 stream=4096 cores=3 nib=hh out=16 wdist=q4 reuse=0 tasks=4,4,4 PASS submit+wait med 545 min 441 us, weights 23.08 GB/s (int4 bytes), 136.3 us a task
+## D: a 64-token prompt chunk, K 1024 N 3072
+# temp 44384 mC 02:22:43
+exact: 0 of 196608 int32 cells wrong, 168631 distinct, rotated reference 196608 wrong
+bench K=1024 N=3072 M=64 layout=w w=64 h=1 cores=3 kslice=1024 stream=4096 kdiag=0 queue=1 mblock=64 order=block reuse=none reused=0/3 tasks=1,1,1 PASS submit+wait med 202 min 167 us (202.4 us a job), 994.6 GMAC/s, weights 15.54 GB/s, 202.4 us a task; fini out 13; prep in+reg 9; fini in+reg 8 us (med of 50)
+# temp 44384 mC 02:22:43
+exact: 0 of 393216 int32 cells wrong, 293516 distinct, rotated reference 393215 wrong
+bench K=1024 N=3072 M=128 layout=w w=128 h=1 cores=3 kslice=1024 stream=4096 kdiag=0 queue=1 mblock=128 order=block reuse=none reused=0/3 tasks=1,1,1 PASS submit+wait med 237 min 221 us (236.5 us a job), 1702.2 GMAC/s, weights 13.30 GB/s, 236.5 us a task; fini out 24; prep in+reg 15; fini in+reg 13 us (med of 50)
+# temp 45307 mC 02:22:44
+exact: 0 of 196608 cells wrong, 47892 distinct, rotated reference 196605 wrong
+w4probe K=1024 N=3072 M=64 kslice=512 stream=4096 cores=3 nib=hh out=16 wdist=q4 reuse=0 tasks=2,2,2 PASS submit+wait med 223 min 167 us, weights 7.05 GB/s (int4 bytes), 111.6 us a task
+# temp 45307 mC 02:22:45
+exact: 0 of 196608 int32 cells wrong, 168631 distinct, rotated reference 196608 wrong
+bench K=1024 N=3072 M=64 layout=w w=64 h=1 cores=3 kslice=1024 stream=4096 kdiag=0 queue=1 mblock=64 order=block reuse=none reused=0/3 tasks=1,1,1 PASS submit+wait med 204 min 167 us (204.2 us a job), 986.1 GMAC/s, weights 15.41 GB/s, 204.2 us a task; fini out 13; prep in+reg 9; fini in+reg 8 us (med of 50)
+# temp 45307 mC 02:22:45
+exact: 0 of 393216 int32 cells wrong, 293516 distinct, rotated reference 393215 wrong
+bench K=1024 N=3072 M=128 layout=w w=128 h=1 cores=3 kslice=1024 stream=4096 kdiag=0 queue=1 mblock=128 order=block reuse=none reused=0/3 tasks=1,1,1 PASS submit+wait med 239 min 232 us (239.5 us a job), 1681.5 GMAC/s, weights 13.14 GB/s, 239.5 us a task; fini out 24; prep in+reg 14; fini in+reg 13 us (med of 50)
+# temp 45307 mC 02:22:46
+exact: 0 of 196608 cells wrong, 47892 distinct, rotated reference 196605 wrong
+w4probe K=1024 N=3072 M=64 kslice=512 stream=4096 cores=3 nib=hh out=16 wdist=q4 reuse=0 tasks=2,2,2 PASS submit+wait med 179 min 170 us, weights 8.78 GB/s (int4 bytes), 89.5 us a task
+# done 2026-12-12T02:22:46Z
