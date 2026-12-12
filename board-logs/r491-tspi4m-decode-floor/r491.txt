@@ -1,0 +1,131 @@
+# r491: RK3588 decode fixed cost (wf/r88-floor 75fd198), TaishanPi 4M, no fan
+# run-floor 88a39a9934db charsiu_run, 2ea4c1666c7d charsiu_ppl, 2026-12-12T09:31:00Z 7.3.8-edge-rockchip64 boot f66e9f63
+# rocket: rocket 40960 0 - Live 0x0000000000000000 (O) srcversion none
+# governors:       3 performance 
+# npu devfreq: 1000000000 cur, 1000000000 min
+# npu irqs: 100->7 101->7 102->7 
+# other NPU users: none
+# temps C: 44 43 43 44 42 42 43
+# smoke Qwen3-0.6B-Q8_0 w4 all: d9b1c73611ec7f1a prompt 127 tok in 202 ms gen 128 tok in 2800 ms, 45.71 tok/s peak 1053 MB  | floor knobs: early done on (pp on, spin 5000 us, max 65536 B a core): 43008 core-waits by the words, 0 by the fence, 0 partial looks; user clean on (14465 rounds); lean handles on
+# smoke Qwen3-1.7B-Q8_0 w4 all: 00d266171f3a3dac prompt 127 tok in 385 ms gen 128 tok in 6140 ms, 20.85 tok/s peak 2693 MB  | floor knobs: early done on (pp on, spin 5000 us, max 65536 B a core): 43008 core-waits by the words, 0 by the fence, 0 partial looks; user clean on (14465 rounds); lean handles on
+## part 1: budget, Qwen3-0.6B-Q8_0 w4 base (instrumented runs)
+stages 1 d9b1c73611ec7f1a prompt 127 tok in 212 ms gen 128 tok in 2871 ms, 44.58 tok/s peak 1053 MB 
+prof 1 d9b1c73611ec7f1a prompt 127 tok in 199 ms gen 128 tok in 2904 ms, 44.07 tok/s peak 1053 MB 
+lead 1 d9b1c73611ec7f1a prompt 127 tok in 197 ms gen 128 tok in 2971 ms, 43.08 tok/s peak 1053 MB 
+stages 2 d9b1c73611ec7f1a prompt 127 tok in 206 ms gen 128 tok in 2858 ms, 44.78 tok/s peak 1053 MB 
+prof 2 d9b1c73611ec7f1a prompt 127 tok in 196 ms gen 128 tok in 2859 ms, 44.77 tok/s peak 1053 MB 
+lead 2 d9b1c73611ec7f1a prompt 127 tok in 195 ms gen 128 tok in 2972 ms, 43.07 tok/s peak 1053 MB 
+stages 3 d9b1c73611ec7f1a prompt 127 tok in 210 ms gen 128 tok in 2867 ms, 44.65 tok/s peak 1053 MB 
+prof 3 d9b1c73611ec7f1a prompt 127 tok in 199 ms gen 128 tok in 2862 ms, 44.72 tok/s peak 1053 MB 
+lead 3 d9b1c73611ec7f1a prompt 127 tok in 198 ms gen 128 tok in 2974 ms, 43.04 tok/s peak 1053 MB 
+### the stage table of rep 3 (token loop; 'charsiu stages:' is decode)
+  quantising x         0.15 ms a token          (inside the rows above)
+charsiu stages: 65 tokens, 22.7 ms a token
+  token embedding      0.00 ms a token     0.0%
+  attn rmsnorm         0.11 ms a token     0.5%
+  q k v                4.65 ms a token    20.5%
+  rope + kv copy       0.35 ms a token     1.6%
+  attention            2.71 ms a token    12.0%
+  o proj               2.96 ms a token    13.1%
+  residual             0.03 ms a token     0.1%
+  ffn rmsnorm          0.09 ms a token     0.4%
+  gate + up            4.91 ms a token    21.7%
+  silu * up            0.32 ms a token     1.4%
+  down                 3.50 ms a token    15.4%
+  residual             0.03 ms a token     0.1%
+  final rmsnorm        0.00 ms a token     0.0%
+  output head          2.98 ms a token    13.1%
+  quantising x         0.15 ms a token          (inside the rows above)
+### PROF of rep 3
+charsiu: rk3588 NPU decode knobs: stream decode (task width up to 4096), decode h = 1, K slice 1024 (batched rows a job 64), register cache on, flag wait on, K diagonal off, host pool on, fuse off, batched calls of up to 8 rows stream
+charsiu: rk3588 NPU: 25609 calls, 50305 rows, 115281 tasks, 197 tensors packed, 0 refused to the CPU, 2199.0 ms on the device
+charsiu: rk3588 NPU rounds: 25609 tensor-calls in 14689 rounds (7280 of them grouped, 18200 tensors in those); per token over 256 tokens: 100.0 tensor-calls, 57.4 rounds
+charsiu: rk3588 NPU per call, us: prep 0.9, input+streams 1.7, fini 2.0, submit 7.6, wait 23.8, sums+fini 8.7 (25609 calls)
+charsiu: rk3588 CPU share of decode calls (CHARSIU_NPU3588_CPU_FRAC 0.35, head 0, SDOT): 14336 calls, 16400384 rows, 1390.5 ms, 97.0 us a call
+charsiu: rk3588 NPU out prep at the end of a wait, out < 64 KiB: 43008, 1.4 us each, 61.6 ms in all
+charsiu: rk3588 NPU out prep at the end of a wait, out < 1 MiB: 1059, 10.9 us each, 11.5 ms in all
+charsiu: rk3588 NPU sync bytes (whole BOs, all cores): out prep 2529.1 MiB, in fini 558.0 MiB; sized batched scratch on (CHARSIU_NPU3588_SIZED)
+charsiu: rk3588 NPU wait by shape: n 2048 k 1024: 3640 calls, 3.1 tasks a call, 5.2 us a call
+charsiu: rk3588 NPU wait by shape: n 1024 k 1024: 7280 calls, 3.0 tasks a call, 4.4 us a call
+charsiu: rk3588 NPU wait by shape: n 1024 k 2048: 3640 calls, 6.0 tasks a call, 18.2 us a call
+charsiu: rk3588 NPU wait by shape: n 3072 k 1024: 7280 calls, 3.0 tasks a call, 10.1 us a call
+charsiu: rk3588 NPU wait by shape: n 1024 k 3072: 3640 calls, 9.0 tasks a call, 19.3 us a call
+charsiu: rk3588 NPU wait by shape: n 151936 k 1024: 129 calls, 39.0 tasks a call, 2707.6 us a call
+charsiu: rk3588 NPU register cache: 43053 rounds from the cache, 342 emitted
+charsiu: rk3588 NPU batched layout w (M on the width, h = 1), lean sync on; stream 1 (width 4096), decode h 1, K slice 1024, register cache 1, flag wait 1
+charsiu: rk3588 NPU per core (3 of 3): core 0 14689 jobs 38427 tasks, core 1 14689 jobs 38427 tasks, core 2 14689 jobs 38427 tasks
+### the early wait under PROF, every rep
+rep 1: charsiu: rk3588 NPU floor knobs: early done on (pp on, spin 5000 us, max 65536 B a core): 43008 core-waits by the words, 0 by the fence, 0 partial looks; user clean off (0 rounds); lean handles off
+rep 1: charsiu: rk3588 NPU fence seen 1.6 us after the words (43008 core-waits, PROF)
+rep 2: charsiu: rk3588 NPU floor knobs: early done on (pp on, spin 5000 us, max 65536 B a core): 43008 core-waits by the words, 0 by the fence, 0 partial looks; user clean off (0 rounds); lean handles off
+rep 2: charsiu: rk3588 NPU fence seen 1.6 us after the words (43008 core-waits, PROF)
+rep 3: charsiu: rk3588 NPU floor knobs: early done on (pp on, spin 5000 us, max 65536 B a core): 43008 core-waits by the words, 0 by the fence, 0 partial looks; user clean off (0 rounds); lean handles off
+rep 3: charsiu: rk3588 NPU fence seen 1.7 us after the words (43008 core-waits, PROF)
+# temps C: 49 49 49 49 49 48 49
+## part 2: A/B, interleaved; text hash must equal the r486 one of its model arm
+1 Qwen3-0.6B-Q8_0 w4 base d9b1c73611ec7f1a prompt 127 tok in 195 ms gen 128 tok in 2844 ms, 45.00 tok/s peak 1053 MB  text same
+1 Qwen3-0.6B-Q8_0 w4 sub d9b1c73611ec7f1a prompt 127 tok in 197 ms gen 128 tok in 2816 ms, 45.45 tok/s peak 1053 MB  text same
+    floor knobs: early done off (pp on, spin 5000 us, max 65536 B a core): 0 core-waits by the words, 0 by the fence, 0 partial looks; user clean on (14465 rounds); lean handles on
+1 Qwen3-0.6B-Q8_0 w4 early d9b1c73611ec7f1a prompt 127 tok in 199 ms gen 128 tok in 2871 ms, 44.59 tok/s peak 1053 MB  text same
+    floor knobs: early done on (pp on, spin 5000 us, max 65536 B a core): 43008 core-waits by the words, 0 by the fence, 0 partial looks; user clean off (0 rounds); lean handles off
+1 Qwen3-0.6B-Q8_0 w4 all d9b1c73611ec7f1a prompt 127 tok in 196 ms gen 128 tok in 2827 ms, 45.28 tok/s peak 1053 MB  text same
+    floor knobs: early done on (pp on, spin 5000 us, max 65536 B a core): 43008 core-waits by the words, 0 by the fence, 0 partial looks; user clean on (14465 rounds); lean handles on
+1 Qwen3-0.6B-Q8_0 w4 all-f25 d9b1c73611ec7f1a prompt 127 tok in 197 ms gen 128 tok in 2729 ms, 46.90 tok/s peak 1053 MB  text same
+    floor knobs: early done on (pp on, spin 5000 us, max 65536 B a core): 43008 core-waits by the words, 0 by the fence, 0 partial looks; user clean on (14465 rounds); lean handles on
+1 Qwen3-0.6B-Q8_0 w4 all-f45 d9b1c73611ec7f1a prompt 127 tok in 195 ms gen 128 tok in 2873 ms, 44.55 tok/s peak 1053 MB  text same
+    floor knobs: early done on (pp on, spin 5000 us, max 65536 B a core): 43008 core-waits by the words, 0 by the fence, 0 partial looks; user clean on (14465 rounds); lean handles on
+1 Qwen3-0.6B-Q8_0 w8 base ce4c18cce6b52617 prompt 127 tok in 204 ms gen 128 tok in 3697 ms, 34.62 tok/s peak 1282 MB  text same
+1 Qwen3-0.6B-Q8_0 w8 all ce4c18cce6b52617 prompt 127 tok in 210 ms gen 128 tok in 3593 ms, 35.63 tok/s peak 1282 MB  text same
+    floor knobs: early done on (pp on, spin 5000 us, max 65536 B a core): 43008 core-waits by the words, 0 by the fence, 0 partial looks; user clean on (14465 rounds); lean handles on
+1 Qwen3-1.7B-Q8_0 w4 base 00d266171f3a3dac prompt 127 tok in 394 ms gen 128 tok in 6033 ms, 21.22 tok/s peak 2693 MB  text same
+1 Qwen3-1.7B-Q8_0 w4 all 00d266171f3a3dac prompt 127 tok in 388 ms gen 128 tok in 6122 ms, 20.91 tok/s peak 2693 MB  text same
+    floor knobs: early done on (pp on, spin 5000 us, max 65536 B a core): 43008 core-waits by the words, 0 by the fence, 0 partial looks; user clean on (14465 rounds); lean handles on
+# temps C: 49 49 49 49 47 46 47
+2 Qwen3-0.6B-Q8_0 w4 base d9b1c73611ec7f1a prompt 127 tok in 198 ms gen 128 tok in 2856 ms, 44.82 tok/s peak 1053 MB  text same
+2 Qwen3-0.6B-Q8_0 w4 sub d9b1c73611ec7f1a prompt 127 tok in 201 ms gen 128 tok in 2829 ms, 45.25 tok/s peak 1053 MB  text same
+    floor knobs: early done off (pp on, spin 5000 us, max 65536 B a core): 0 core-waits by the words, 0 by the fence, 0 partial looks; user clean on (14465 rounds); lean handles on
+2 Qwen3-0.6B-Q8_0 w4 early d9b1c73611ec7f1a prompt 127 tok in 198 ms gen 128 tok in 2870 ms, 44.61 tok/s peak 1053 MB  text same
+    floor knobs: early done on (pp on, spin 5000 us, max 65536 B a core): 43008 core-waits by the words, 0 by the fence, 0 partial looks; user clean off (0 rounds); lean handles off
+2 Qwen3-0.6B-Q8_0 w4 all d9b1c73611ec7f1a prompt 127 tok in 199 ms gen 128 tok in 2838 ms, 45.11 tok/s peak 1053 MB  text same
+    floor knobs: early done on (pp on, spin 5000 us, max 65536 B a core): 43008 core-waits by the words, 0 by the fence, 0 partial looks; user clean on (14465 rounds); lean handles on
+2 Qwen3-0.6B-Q8_0 w4 all-f25 d9b1c73611ec7f1a prompt 127 tok in 198 ms gen 128 tok in 2729 ms, 46.91 tok/s peak 1053 MB  text same
+    floor knobs: early done on (pp on, spin 5000 us, max 65536 B a core): 43008 core-waits by the words, 0 by the fence, 0 partial looks; user clean on (14465 rounds); lean handles on
+2 Qwen3-0.6B-Q8_0 w4 all-f45 d9b1c73611ec7f1a prompt 127 tok in 197 ms gen 128 tok in 2920 ms, 43.83 tok/s peak 1053 MB  text same
+    floor knobs: early done on (pp on, spin 5000 us, max 65536 B a core): 43008 core-waits by the words, 0 by the fence, 0 partial looks; user clean on (14465 rounds); lean handles on
+2 Qwen3-0.6B-Q8_0 w8 base ce4c18cce6b52617 prompt 127 tok in 207 ms gen 128 tok in 3702 ms, 34.57 tok/s peak 1282 MB  text same
+2 Qwen3-0.6B-Q8_0 w8 all ce4c18cce6b52617 prompt 127 tok in 208 ms gen 128 tok in 3606 ms, 35.50 tok/s peak 1282 MB  text same
+    floor knobs: early done on (pp on, spin 5000 us, max 65536 B a core): 43008 core-waits by the words, 0 by the fence, 0 partial looks; user clean on (14465 rounds); lean handles on
+2 Qwen3-1.7B-Q8_0 w4 base 00d266171f3a3dac prompt 127 tok in 386 ms gen 128 tok in 6043 ms, 21.18 tok/s peak 2693 MB  text same
+2 Qwen3-1.7B-Q8_0 w4 all 00d266171f3a3dac prompt 127 tok in 389 ms gen 128 tok in 6193 ms, 20.67 tok/s peak 2693 MB  text same
+    floor knobs: early done on (pp on, spin 5000 us, max 65536 B a core): 43008 core-waits by the words, 0 by the fence, 0 partial looks; user clean on (14465 rounds); lean handles on
+# temps C: 49 49 49 49 47 46 47
+3 Qwen3-0.6B-Q8_0 w4 base d9b1c73611ec7f1a prompt 127 tok in 200 ms gen 128 tok in 2867 ms, 44.65 tok/s peak 1053 MB  text same
+3 Qwen3-0.6B-Q8_0 w4 sub d9b1c73611ec7f1a prompt 127 tok in 197 ms gen 128 tok in 2807 ms, 45.60 tok/s peak 1053 MB  text same
+    floor knobs: early done off (pp on, spin 5000 us, max 65536 B a core): 0 core-waits by the words, 0 by the fence, 0 partial looks; user clean on (14465 rounds); lean handles on
+3 Qwen3-0.6B-Q8_0 w4 early d9b1c73611ec7f1a prompt 127 tok in 194 ms gen 128 tok in 2855 ms, 44.84 tok/s peak 1053 MB  text same
+    floor knobs: early done on (pp on, spin 5000 us, max 65536 B a core): 43008 core-waits by the words, 0 by the fence, 0 partial looks; user clean off (0 rounds); lean handles off
+3 Qwen3-0.6B-Q8_0 w4 all d9b1c73611ec7f1a prompt 127 tok in 199 ms gen 128 tok in 2809 ms, 45.57 tok/s peak 1053 MB  text same
+    floor knobs: early done on (pp on, spin 5000 us, max 65536 B a core): 43008 core-waits by the words, 0 by the fence, 0 partial looks; user clean on (14465 rounds); lean handles on
+3 Qwen3-0.6B-Q8_0 w4 all-f25 d9b1c73611ec7f1a prompt 127 tok in 200 ms gen 128 tok in 2737 ms, 46.76 tok/s peak 1053 MB  text same
+    floor knobs: early done on (pp on, spin 5000 us, max 65536 B a core): 43008 core-waits by the words, 0 by the fence, 0 partial looks; user clean on (14465 rounds); lean handles on
+3 Qwen3-0.6B-Q8_0 w4 all-f45 d9b1c73611ec7f1a prompt 127 tok in 201 ms gen 128 tok in 2914 ms, 43.92 tok/s peak 1053 MB  text same
+    floor knobs: early done on (pp on, spin 5000 us, max 65536 B a core): 43008 core-waits by the words, 0 by the fence, 0 partial looks; user clean on (14465 rounds); lean handles on
+3 Qwen3-0.6B-Q8_0 w8 base ce4c18cce6b52617 prompt 127 tok in 205 ms gen 128 tok in 3710 ms, 34.50 tok/s peak 1282 MB  text same
+3 Qwen3-0.6B-Q8_0 w8 all ce4c18cce6b52617 prompt 127 tok in 205 ms gen 128 tok in 3573 ms, 35.82 tok/s peak 1282 MB  text same
+    floor knobs: early done on (pp on, spin 5000 us, max 65536 B a core): 43008 core-waits by the words, 0 by the fence, 0 partial looks; user clean on (14465 rounds); lean handles on
+3 Qwen3-1.7B-Q8_0 w4 base 00d266171f3a3dac prompt 127 tok in 389 ms gen 128 tok in 6035 ms, 21.21 tok/s peak 2693 MB  text same
+3 Qwen3-1.7B-Q8_0 w4 all 00d266171f3a3dac prompt 127 tok in 388 ms gen 128 tok in 6188 ms, 20.69 tok/s peak 2693 MB  text same
+    floor knobs: early done on (pp on, spin 5000 us, max 65536 B a core): 43008 core-waits by the words, 0 by the fence, 0 partial looks; user clean on (14465 rounds); lean handles on
+# temps C: 49 49 49 49 47 46 47
+## part 3: ppl, long.txt -n 300, logits fnv64 against the desk
+ppl Qwen3-0.6B-Q8_0 w4 all token 39.9557 fnv64 9e8fca7176bf8426 desk 9e8fca7176bf8426 MATCH | floor knobs: early done on (pp on, spin 5000 us, max 65536 B a core): 100464 core-waits by the words, 0 by the fence, 0 partial looks; user clean on (33787 rounds); lean handles on
+ppl Qwen3-0.6B-Q8_0 w4 all batch 39.9557 fnv64 9e8fca7176bf8426 desk 9e8fca7176bf8426 MATCH | floor knobs: early done on (pp on, spin 5000 us, max 65536 B a core): 0 core-waits by the words, 0 by the fence, 0 partial looks; user clean on (0 rounds); lean handles on
+ppl Qwen3-0.6B-Q8_0 w4 all-f25 token 39.9557 fnv64 9e8fca7176bf8426 desk 9e8fca7176bf8426 MATCH | floor knobs: early done on (pp on, spin 5000 us, max 65536 B a core): 100464 core-waits by the words, 0 by the fence, 0 partial looks; user clean on (33787 rounds); lean handles on
+ppl Qwen3-0.6B-Q8_0 w4 all-f45 token 39.9557 fnv64 9e8fca7176bf8426 desk 9e8fca7176bf8426 MATCH | floor knobs: early done on (pp on, spin 5000 us, max 65536 B a core): 100464 core-waits by the words, 0 by the fence, 0 partial looks; user clean on (33787 rounds); lean handles on
+ppl Qwen3-0.6B-Q8_0 w8 all token 37.1589 fnv64 d57b915dce940114 desk d57b915dce940114 MATCH | floor knobs: early done on (pp on, spin 5000 us, max 65536 B a core): 100464 core-waits by the words, 0 by the fence, 0 partial looks; user clean on (33787 rounds); lean handles on
+ppl Qwen3-0.6B-Q8_0 w8 all batch 37.1589 fnv64 d57b915dce940114 desk d57b915dce940114 MATCH | floor knobs: early done on (pp on, spin 5000 us, max 65536 B a core): 0 core-waits by the words, 0 by the fence, 0 partial looks; user clean on (0 rounds); lean handles on
+ppl Qwen3-1.7B-Q8_0 w4 all token 22.2311 fnv64 9d799f392c0b7a8a desk 9d799f392c0b7a8a MATCH | floor knobs: early done on (pp on, spin 5000 us, max 65536 B a core): 100464 core-waits by the words, 0 by the fence, 0 partial looks; user clean on (33787 rounds); lean handles on
+ppl Qwen3-1.7B-Q8_0 w4 all batch 22.2311 fnv64 9d799f392c0b7a8a desk 9d799f392c0b7a8a MATCH | floor knobs: early done on (pp on, spin 5000 us, max 65536 B a core): 0 core-waits by the words, 0 by the fence, 0 partial looks; user clean on (0 rounds); lean handles on
+# temps C: 48 48 48 48 46 45 46
+FLOORDONE
+R491DONE
