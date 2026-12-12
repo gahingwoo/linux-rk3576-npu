@@ -1,0 +1,35 @@
+/sys/devices/system/cpu/cpufreq/policy0/scaling_governor:performance /sys/devices/system/cpu/cpufreq/policy4/scaling_governor:performance /sys/devices/system/cpu/cpufreq/policy6/scaling_governor:performance 
+== 1-3: defaults, W4=0, no-table model (3 reps interleaved, -n 128, -t 4)
+1 q06 text ed4fd6b8 prompt 12 tok in 39 ms gen 128 tok in 1587 ms, 80.64 tok/s peak 1046 MB  | charsiu: rk3588 int4 weights (W4A8) with the step table; CHARSIU_NPU3588_W4=0 for int8 | hold 3
+1 q06w8 text 07c5b846 prompt 12 tok in 48 ms gen 128 tok in 2558 ms, 50.04 tok/s peak 1271 MB  | charsiu: rk3588 int8 weights (w8a8): CHARSIU_NPU3588_W4=0 | hold 3
+1 q17 text 6007dfb2 prompt 12 tok in 80 ms gen 128 tok in 2346 ms, 54.57 tok/s peak 2679 MB  | charsiu: rk3588 int4 weights (W4A8) with the step table; CHARSIU_NPU3588_W4=0 for int8 | hold 3
+1 llama text 15ebb47d prompt 13 tok in 82 ms gen 128 tok in 6081 ms, 21.05 tok/s peak 2499 MB  | charsiu: rk3588 int8 weights (w8a8): no step table (.aclip) beside the model; CHARSIU_NPU3 | hold 3
+2 q06 text ed4fd6b8 prompt 12 tok in 39 ms gen 128 tok in 1589 ms, 80.55 tok/s peak 1046 MB  | charsiu: rk3588 int4 weights (W4A8) with the step table; CHARSIU_NPU3588_W4=0 for int8 | hold 3
+2 q06w8 text 07c5b846 prompt 12 tok in 48 ms gen 128 tok in 2512 ms, 50.95 tok/s peak 1271 MB  | charsiu: rk3588 int8 weights (w8a8): CHARSIU_NPU3588_W4=0 | hold 3
+2 q17 text 6007dfb2 prompt 12 tok in 80 ms gen 128 tok in 2357 ms, 54.31 tok/s peak 2679 MB  | charsiu: rk3588 int4 weights (W4A8) with the step table; CHARSIU_NPU3588_W4=0 for int8 | hold 3
+2 llama text 15ebb47d prompt 13 tok in 81 ms gen 128 tok in 6036 ms, 21.21 tok/s peak 2499 MB  | charsiu: rk3588 int8 weights (w8a8): no step table (.aclip) beside the model; CHARSIU_NPU3 | hold 3
+3 q06 text ed4fd6b8 prompt 12 tok in 63 ms gen 128 tok in 1590 ms, 80.52 tok/s peak 1046 MB  | charsiu: rk3588 int4 weights (W4A8) with the step table; CHARSIU_NPU3588_W4=0 for int8 | hold 3
+3 q06w8 text 07c5b846 prompt 12 tok in 48 ms gen 128 tok in 2630 ms, 48.66 tok/s peak 1271 MB  | charsiu: rk3588 int8 weights (w8a8): CHARSIU_NPU3588_W4=0 | hold 3
+3 q17 text 6007dfb2 prompt 12 tok in 80 ms gen 128 tok in 2342 ms, 54.66 tok/s peak 2679 MB  | charsiu: rk3588 int4 weights (W4A8) with the step table; CHARSIU_NPU3588_W4=0 for int8 | hold 3
+3 llama text 15ebb47d prompt 13 tok in 82 ms gen 128 tok in 6093 ms, 21.01 tok/s peak 2499 MB  | charsiu: rk3588 int8 weights (w8a8): no step table (.aclip) beside the model; CHARSIU_NPU3 | hold 3
+== 4: 1.7B twice (second reads the weight cache)
+cache1 text f7a540cd load 12832 ms staging 7346 ms  prompt 12 tok in 79 ms gen 64 tok in 1628 ms, 39.31 tok/s peak 2658 MB 
+cache2 text f7a540cd load 12831 ms staging 7354 ms  prompt 12 tok in 78 ms gen 64 tok in 1634 ms, 39.16 tok/s peak 2658 MB 
+== long prompt 2049 tok (defaults vs LATTN=0)
+def prompt 2049 tok in 6506 ms gen 16 tok in 531 ms, 30.16 tok/s peak 1709 MB 
+nolattn prompt 2049 tok in 9169 ms gen 16 tok in 523 ms, 30.60 tok/s peak 1709 MB 
+== cpufreq min after exit
+/sys/devices/system/cpu/cpufreq/policy0/scaling_min_freq:408000 /sys/devices/system/cpu/cpufreq/policy4/scaling_min_freq:408000 /sys/devices/system/cpu/cpufreq/policy6/scaling_min_freq:408000 
+== chat quality, defaults
+Qwen3-0.6B-Q8_0 chat_quality: 29/30 passed, 0 broken, 1 missed the answer (allowed 2), 473 s
+MISS  sampled mul         no answer (wanted 1 of 56|fifty-six|fifty six, found 0)
+Qwen3-1.7B-Q8_0 chat_quality: 30/30 passed, 0 broken, 0 missed the answer (allowed 2), 1010 s
+== doctor
+  [INFO] on by default: fp16 KV cache for decode attention (CHARSIU_KV16=0: fp32), fused prompt attention values (CHARSIU_ATTN_PV_FMA=0: exact), the CPU clock held up while the NPU is open (CHARSIU_CPU_HOLD=0), prompt attention on the NPU from 1024 tokens (CHARSIU_NPU3588_LATTN=0: CPU)
+  [ OK ] charsiu can hold the NPU clock at max while it runs
+  [INFO] the NPU's min_freq is at max with no charsiu running: something else pinned it, or a charsiu was killed before giving it back; the NPU stays powered at idle
+         try: echo 200000000 | sudo tee /sys/class/devfreq/fdab0000.npu/min_freq
+  [ OK ] charsiu can hold /dev/cpu_dma_latency (keeps the CPUs out of deep idle between NPU jobs)
+  [ OK ] charsiu can hold the CPU clock at its maximum while the NPU is open (CHARSIU_CPU_HOLD=0 to leave it to the governor)
+VERDICT 22 passed, 0 warning(s), nothing critical
+R495DONE
