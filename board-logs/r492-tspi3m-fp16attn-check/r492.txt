@@ -1,0 +1,119 @@
+# r492: RK3576 fp16 attention check G/H/F (wf/r76-squeeze ad134e0), TaishanPi 3M, no fan
+== r76-squeeze kit, 2026-12-12T09:59:02Z, boot 2b3870db, 7.3.5-edge-rockchip64, uid 0
+== run 1d5b9e06 ppl 3c32af79 m17 c15b177d m06 18cb0a36 t17 141cc048 t06 c2334c3d
+== corpora 4237c8fc 9c1f92b4 e6ebf878 
+== governor at start: policy0 ondemand min 408000 max 2016000 cur 2016000 up=25 io=1 sdf=10 rate=200000; policy4 ondemand min 408000 max 2208000 cur 2208000 up=25 io=1 sdf=10 rate=200000; 
+== cool gate thermal_zone1 < 65 C (max wait 240 s); now 60 C max over zones
+== G: fp16 attention check, prompt 2aacf737, layers 14 0, 3 runs
+G.r1 L14 rc=0 T 60->69C
+attn check layer 14 rows 0..151: npu x2 rep 0/311296 differ (max 0) | emu max 0.000299 rms 2.47e-06 of |v| 37.4, 0 over 1e-2 of row, worst row 21 head 8 ch 48 (npu -2.17208 emu -2.17178) | nan 0 | cpu-fp32 to emu max 0.0414
+attn check layer 14 rows 152..303: npu x2 rep 0/311296 differ (max 0) | emu max 3.88e-05 rms 4.52e-07 of |v| 7.38, 0 over 1e-2 of row, worst row 91 head 6 ch 101 (npu 0.0127549 emu 0.0127937) | nan 0 | cpu-fp32 to emu max 0.0145
+attn check layer 14 rows 304..455: npu x2 rep 0/311296 differ (max 0) | emu max 0.000149 rms 1.57e-06 of |v| 27.3, 0 over 1e-2 of row, worst row 23 head 3 ch 125 (npu 0.483254 emu 0.483105) | nan 0 | cpu-fp32 to emu max 0.0266
+attn check layer 14 rows 456..603: npu x2 rep 3840/303104 differ (max 370) | emu max 886 rms 16.6 of |v| 27, 97044 over 1e-2 of row, worst row 128 head 0 ch 77 (npu 887.199 emu 1.00387) | nan 0 | cpu-fp32 to emu max 0.0411
+attn check layer 14 rows 604..751: npu x2 rep 4352/303104 differ (max 424) | emu max 1e+03 rms 24.8 of |v| 33.8, 88742 over 1e-2 of row, worst row 139 head 9 ch 107 (npu 1001.97 emu -1.1154) | nan 0 | cpu-fp32 to emu max 0.0338
+attn check layer 14 rows 752..899: npu x2 rep 5104/303104 differ (max 400) | emu max 1.34e+03 rms 32.2 of |v| 10.2, 82082 over 1e-2 of row, worst row 139 head 9 ch 107 (npu 1341.24 emu -1.10948) | nan 0 | cpu-fp32 to emu max 0.0323
+attn check layer 14 rows 900..1047: npu x2 rep 6000/303104 differ (max 555) | emu max 6.54e+03 rms 58.3 of |v| 9.84, 62599 over 1e-2 of row, worst row 79 head 6 ch 79 (npu 6539.58 emu -1.50965) | nan 0 | cpu-fp32 to emu max 0.0397
+attn check layer 14 rows 1048..1195: npu x2 rep 6864/303104 differ (max 484) | emu max 6.54e+03 rms 59.4 of |v| 37, 65909 over 1e-2 of row, worst row 79 head 6 ch 79 (npu 6539.58 emu 1.70513) | nan 0 | cpu-fp32 to emu max 0.043
+attn check layer 14 rows 1196..1343: npu x2 rep 7056/303104 differ (max 511) | emu max 6.54e+03 rms 62.5 of |v| 9.88, 63081 over 1e-2 of row, worst row 79 head 6 ch 79 (npu 6539.58 emu 1.57358) | nan 0 | cpu-fp32 to emu max 0.0492
+attn check layer 14 rows 1344..1491: npu x2 rep 8000/303104 differ (max 603) | emu max 6.69e+03 rms 66.9 of |v| 36.1, 61317 over 1e-2 of row, worst row 79 head 6 ch 79 (npu 6692.99 emu 1.91475) | nan 0 | cpu-fp32 to emu max 0.0662
+attn check layer 14 rows 1492..1639: npu x2 rep 7552/303104 differ (max 436) | emu max 6.82e+03 rms 73.4 of |v| 26.9, 65085 over 1e-2 of row, worst row 79 head 6 ch 79 (npu 6817.71 emu 0.602636) | nan 0 | cpu-fp32 to emu max 0.0804
+attn check layer 14 rows 1640..1787: npu x2 rep 8432/303104 differ (max 608) | emu max 8.35e+03 rms 90.9 of |v| 9.77, 62876 over 1e-2 of row, worst row 79 head 12 ch 63 (npu 8356.79 emu 2.44835) | nan 0 | cpu-fp32 to emu max 0.0676
+G.r1 L0 rc=0 T 64->72C
+attn check layer 0 rows 0..151: npu x2 rep 0/311296 differ (max 0) | emu max 0.000298 rms 7.83e-07 of |v| 1.39, 0 over 1e-2 of row, worst row 53 head 9 ch 1 (npu -0.583243 emu -0.583541) | nan 0 | cpu-fp32 to emu max 0.00216
+attn check layer 0 rows 152..303: npu x2 rep 0/311296 differ (max 0) | emu max 6.57e-05 rms 2.04e-07 of |v| 2.25, 0 over 1e-2 of row, worst row 138 head 13 ch 30 (npu -0.808798 emu -0.808864) | nan 0 | cpu-fp32 to emu max 0.00208
+attn check layer 0 rows 304..455: npu x2 rep 0/311296 differ (max 0) | emu max 4.31e-05 rms 2.97e-07 of |v| 2.25, 0 over 1e-2 of row, worst row 76 head 2 ch 105 (npu -0.0765689 emu -0.0765259) | nan 0 | cpu-fp32 to emu max 0.00274
+attn check layer 0 rows 456..603: npu x2 rep 3776/303104 differ (max 3.39) | emu max 27.4 rms 0.225 of |v| 2.25, 74673 over 1e-2 of row, worst row 135 head 4 ch 103 (npu 26.8734 emu -0.539123) | nan 0 | cpu-fp32 to emu max 0.00349
+attn check layer 0 rows 604..751: npu x2 rep 4272/303104 differ (max 3.83) | emu max 27.5 rms 0.272 of |v| 2.25, 72838 over 1e-2 of row, worst row 135 head 4 ch 103 (npu 26.8734 emu -0.610227) | nan 0 | cpu-fp32 to emu max 0.00418
+attn check layer 0 rows 752..899: npu x2 rep 5056/303104 differ (max 3.93) | emu max 27.5 rms 0.331 of |v| 2.25, 71960 over 1e-2 of row, worst row 135 head 5 ch 103 (npu 26.8734 emu -0.626857) | nan 0 | cpu-fp32 to emu max 0.00477
+attn check layer 0 rows 900..1047: npu x2 rep 5696/303104 differ (max 5.56) | emu max 102 rms 0.666 of |v| 2.25, 55123 over 1e-2 of row, worst row 79 head 13 ch 79 (npu 100.925 emu -0.577155) | nan 0 | cpu-fp32 to emu max 0.0055
+attn check layer 0 rows 1048..1195: npu x2 rep 7344/303104 differ (max 5.82) | emu max 102 rms 0.676 of |v| 1.38, 54662 over 1e-2 of row, worst row 79 head 12 ch 79 (npu 100.925 emu -0.643891) | nan 0 | cpu-fp32 to emu max 0.00643
+attn check layer 0 rows 1196..1343: npu x2 rep 7552/303104 differ (max 6.21) | emu max 101 rms 0.694 of |v| 2.25, 55012 over 1e-2 of row, worst row 79 head 13 ch 79 (npu 100.925 emu -0.548187) | nan 0 | cpu-fp32 to emu max 0.00698
+attn check layer 0 rows 1344..1491: npu x2 rep 7024/303104 differ (max 5.14) | emu max 103 rms 0.707 of |v| 2.25, 54620 over 1e-2 of row, worst row 79 head 13 ch 79 (npu 102.262 emu -0.568765) | nan 0 | cpu-fp32 to emu max 0.00756
+attn check layer 0 rows 1492..1639: npu x2 rep 8032/303104 differ (max 9.55) | emu max 103 rms 0.73 of |v| 1.38, 55339 over 1e-2 of row, worst row 79 head 13 ch 79 (npu 102.524 emu -0.536018) | nan 0 | cpu-fp32 to emu max 0.00819
+attn check layer 0 rows 1640..1787: npu x2 rep 8592/303104 differ (max 6.83) | emu max 105 rms 0.789 of |v| 2.25, 55379 over 1e-2 of row, worst row 79 head 12 ch 79 (npu 103.937 emu -0.654695) | nan 0 | cpu-fp32 to emu max 0.00936
+G.r2 L14 rc=0 T 65->74C
+attn check layer 14 rows 0..151: npu x2 rep 0/311296 differ (max 0) | emu max 0.000299 rms 2.47e-06 of |v| 37.4, 0 over 1e-2 of row, worst row 21 head 8 ch 48 (npu -2.17208 emu -2.17178) | nan 0 | cpu-fp32 to emu max 0.0414
+attn check layer 14 rows 152..303: npu x2 rep 0/311296 differ (max 0) | emu max 3.88e-05 rms 4.52e-07 of |v| 7.38, 0 over 1e-2 of row, worst row 91 head 6 ch 101 (npu 0.0127549 emu 0.0127937) | nan 0 | cpu-fp32 to emu max 0.0145
+attn check layer 14 rows 304..455: npu x2 rep 0/311296 differ (max 0) | emu max 0.000149 rms 1.57e-06 of |v| 27.3, 0 over 1e-2 of row, worst row 23 head 3 ch 125 (npu 0.483254 emu 0.483105) | nan 0 | cpu-fp32 to emu max 0.0266
+attn check layer 14 rows 456..603: npu x2 rep 3840/303104 differ (max 334) | emu max 882 rms 16.5 of |v| 26.9, 97027 over 1e-2 of row, worst row 128 head 0 ch 77 (npu 882.929 emu 0.909744) | nan 0 | cpu-fp32 to emu max 0.0203
+attn check layer 14 rows 604..751: npu x2 rep 4320/303104 differ (max 385) | emu max 946 rms 24.4 of |v| 32.9, 89006 over 1e-2 of row, worst row 139 head 9 ch 107 (npu 944.407 emu -1.25165) | nan 0 | cpu-fp32 to emu max 0.051
+attn check layer 14 rows 752..899: npu x2 rep 5040/303104 differ (max 377) | emu max 1.27e+03 rms 31.8 of |v| 10.1, 83215 over 1e-2 of row, worst row 139 head 9 ch 107 (npu 1265.7 emu -1.27373) | nan 0 | cpu-fp32 to emu max 0.0333
+attn check layer 14 rows 900..1047: npu x2 rep 6272/303104 differ (max 345) | emu max 5.08e+03 rms 53.5 of |v| 9.5, 62427 over 1e-2 of row, worst row 79 head 6 ch 79 (npu 5079.04 emu 1.06887) | nan 0 | cpu-fp32 to emu max 0.0389
+attn check layer 14 rows 1048..1195: npu x2 rep 7168/303104 differ (max 528) | emu max 5.08e+03 rms 54.6 of |v| 37.1, 65982 over 1e-2 of row, worst row 79 head 6 ch 79 (npu 5079.04 emu 0.502628) | nan 0 | cpu-fp32 to emu max 0.0419
+attn check layer 14 rows 1196..1343: npu x2 rep 7712/303104 differ (max 676) | emu max 5.08e+03 rms 58.2 of |v| 34.7, 62243 over 1e-2 of row, worst row 79 head 6 ch 79 (npu 5079.04 emu 1.78881) | nan 0 | cpu-fp32 to emu max 0.0574
+attn check layer 14 rows 1344..1491: npu x2 rep 7728/303104 differ (max 480) | emu max 5.2e+03 rms 62 of |v| 30.6, 60677 over 1e-2 of row, worst row 79 head 6 ch 79 (npu 5206.48 emu 1.80196) | nan 0 | cpu-fp32 to emu max 0.0759
+attn check layer 14 rows 1492..1639: npu x2 rep 8064/303104 differ (max 638) | emu max 5.27e+03 rms 67.6 of |v| 21.9, 63587 over 1e-2 of row, worst row 79 head 6 ch 79 (npu 5269.7 emu 0.584318) | nan 0 | cpu-fp32 to emu max 0.0882
+attn check layer 14 rows 1640..1787: npu x2 rep 8304/303104 differ (max 732) | emu max 5.41e+03 rms 81.6 of |v| 10.9, 61511 over 1e-2 of row, worst row 79 head 12 ch 63 (npu 5407.39 emu 1.98546) | nan 0 | cpu-fp32 to emu max 0.0834
+G.r2 L0 rc=0 T 66->75C
+attn check layer 0 rows 0..151: npu x2 rep 0/311296 differ (max 0) | emu max 0.000298 rms 7.83e-07 of |v| 1.39, 0 over 1e-2 of row, worst row 53 head 9 ch 1 (npu -0.583243 emu -0.583541) | nan 0 | cpu-fp32 to emu max 0.00216
+attn check layer 0 rows 152..303: npu x2 rep 0/311296 differ (max 0) | emu max 6.57e-05 rms 2.04e-07 of |v| 2.25, 0 over 1e-2 of row, worst row 138 head 13 ch 30 (npu -0.808798 emu -0.808864) | nan 0 | cpu-fp32 to emu max 0.00208
+attn check layer 0 rows 304..455: npu x2 rep 0/311296 differ (max 0) | emu max 4.31e-05 rms 2.97e-07 of |v| 2.25, 0 over 1e-2 of row, worst row 76 head 2 ch 105 (npu -0.0765689 emu -0.0765259) | nan 0 | cpu-fp32 to emu max 0.00274
+attn check layer 0 rows 456..603: npu x2 rep 3824/303104 differ (max 3.57) | emu max 27.4 rms 0.224 of |v| 2.25, 74663 over 1e-2 of row, worst row 135 head 4 ch 103 (npu 26.8734 emu -0.539123) | nan 0 | cpu-fp32 to emu max 0.00349
+attn check layer 0 rows 604..751: npu x2 rep 4352/303104 differ (max 3.05) | emu max 27.5 rms 0.272 of |v| 2.25, 72844 over 1e-2 of row, worst row 135 head 4 ch 103 (npu 26.8734 emu -0.610227) | nan 0 | cpu-fp32 to emu max 0.00418
+attn check layer 0 rows 752..899: npu x2 rep 5120/303104 differ (max 4.19) | emu max 27.5 rms 0.331 of |v| 2.25, 71959 over 1e-2 of row, worst row 135 head 5 ch 103 (npu 26.8734 emu -0.626857) | nan 0 | cpu-fp32 to emu max 0.00477
+attn check layer 0 rows 900..1047: npu x2 rep 6064/303104 differ (max 3.34) | emu max 102 rms 0.666 of |v| 2.25, 55142 over 1e-2 of row, worst row 79 head 13 ch 79 (npu 100.925 emu -0.577155) | nan 0 | cpu-fp32 to emu max 0.0055
+attn check layer 0 rows 1048..1195: npu x2 rep 6960/303104 differ (max 4.18) | emu max 102 rms 0.676 of |v| 1.38, 54663 over 1e-2 of row, worst row 79 head 12 ch 79 (npu 100.925 emu -0.643891) | nan 0 | cpu-fp32 to emu max 0.00643
+attn check layer 0 rows 1196..1343: npu x2 rep 7792/303104 differ (max 5.23) | emu max 101 rms 0.694 of |v| 2.25, 55009 over 1e-2 of row, worst row 79 head 13 ch 79 (npu 100.925 emu -0.548187) | nan 0 | cpu-fp32 to emu max 0.00698
+attn check layer 0 rows 1344..1491: npu x2 rep 7520/303104 differ (max 5.45) | emu max 103 rms 0.707 of |v| 2.25, 54609 over 1e-2 of row, worst row 79 head 13 ch 79 (npu 102.262 emu -0.568765) | nan 0 | cpu-fp32 to emu max 0.00756
+attn check layer 0 rows 1492..1639: npu x2 rep 7712/303104 differ (max 6.04) | emu max 103 rms 0.73 of |v| 1.38, 55331 over 1e-2 of row, worst row 79 head 13 ch 79 (npu 102.524 emu -0.536018) | nan 0 | cpu-fp32 to emu max 0.00819
+attn check layer 0 rows 1640..1787: npu x2 rep 8240/303104 differ (max 12.3) | emu max 105 rms 0.79 of |v| 2.25, 55368 over 1e-2 of row, worst row 79 head 12 ch 79 (npu 103.937 emu -0.654695) | nan 0 | cpu-fp32 to emu max 0.00936
+G.r3 L14 rc=0 T 66->75C
+attn check layer 14 rows 0..151: npu x2 rep 0/311296 differ (max 0) | emu max 0.000299 rms 2.47e-06 of |v| 37.4, 0 over 1e-2 of row, worst row 21 head 8 ch 48 (npu -2.17208 emu -2.17178) | nan 0 | cpu-fp32 to emu max 0.0414
+attn check layer 14 rows 152..303: npu x2 rep 0/311296 differ (max 0) | emu max 3.88e-05 rms 4.52e-07 of |v| 7.38, 0 over 1e-2 of row, worst row 91 head 6 ch 101 (npu 0.0127549 emu 0.0127937) | nan 0 | cpu-fp32 to emu max 0.0145
+attn check layer 14 rows 304..455: npu x2 rep 0/311296 differ (max 0) | emu max 0.000149 rms 1.57e-06 of |v| 27.3, 0 over 1e-2 of row, worst row 23 head 3 ch 125 (npu 0.483254 emu 0.483105) | nan 0 | cpu-fp32 to emu max 0.0266
+attn check layer 14 rows 456..603: npu x2 rep 3808/303104 differ (max 372) | emu max 886 rms 16.6 of |v| 27, 97013 over 1e-2 of row, worst row 128 head 0 ch 77 (npu 887.288 emu 0.96327) | nan 0 | cpu-fp32 to emu max 0.0329
+attn check layer 14 rows 604..751: npu x2 rep 4352/303104 differ (max 325) | emu max 1.09e+03 rms 24.6 of |v| 33.3, 89499 over 1e-2 of row, worst row 139 head 9 ch 107 (npu 1085.37 emu -1.29683) | nan 0 | cpu-fp32 to emu max 0.0356
+attn check layer 14 rows 752..899: npu x2 rep 5088/303104 differ (max 463) | emu max 1.45e+03 rms 32.1 of |v| 10, 83409 over 1e-2 of row, worst row 139 head 9 ch 107 (npu 1445.77 emu -1.44848) | nan 0 | cpu-fp32 to emu max 0.0317
+attn check layer 14 rows 900..1047: npu x2 rep 5696/303104 differ (max 373) | emu max 5.89e+03 rms 54.7 of |v| 8.81, 62927 over 1e-2 of row, worst row 79 head 6 ch 79 (npu 5895.45 emu 0.534277) | nan 0 | cpu-fp32 to emu max 0.0368
+attn check layer 14 rows 1048..1195: npu x2 rep 6544/303104 differ (max 238) | emu max 5.9e+03 rms 55.8 of |v| 37.1, 66134 over 1e-2 of row, worst row 79 head 6 ch 79 (npu 5895.45 emu -0.072426) | nan 0 | cpu-fp32 to emu max 0.0434
+attn check layer 14 rows 1196..1343: npu x2 rep 7472/303104 differ (max 498) | emu max 5.89e+03 rms 59.6 of |v| 34.8, 63160 over 1e-2 of row, worst row 79 head 6 ch 79 (npu 5895.45 emu 0.840455) | nan 0 | cpu-fp32 to emu max 0.0541
+attn check layer 14 rows 1344..1491: npu x2 rep 7728/303104 differ (max 390) | emu max 6.04e+03 rms 62.7 of |v| 11.8, 61681 over 1e-2 of row, worst row 79 head 6 ch 79 (npu 6042.66 emu 1.53336) | nan 0 | cpu-fp32 to emu max 0.0733
+attn check layer 14 rows 1492..1639: npu x2 rep 8416/303104 differ (max 635) | emu max 6.05e+03 rms 68 of |v| 16.3, 65161 over 1e-2 of row, worst row 79 head 6 ch 79 (npu 6045.12 emu -0.399653) | nan 0 | cpu-fp32 to emu max 0.0841
+attn check layer 14 rows 1640..1787: npu x2 rep 7936/303104 differ (max 591) | emu max 8.29e+03 rms 85.6 of |v| 10.5, 62579 over 1e-2 of row, worst row 79 head 12 ch 63 (npu 8292.47 emu 2.09691) | nan 0 | cpu-fp32 to emu max 0.0717
+G.r3 L0 rc=0 T 65->75C
+attn check layer 0 rows 0..151: npu x2 rep 0/311296 differ (max 0) | emu max 0.000298 rms 7.83e-07 of |v| 1.39, 0 over 1e-2 of row, worst row 53 head 9 ch 1 (npu -0.583243 emu -0.583541) | nan 0 | cpu-fp32 to emu max 0.00216
+attn check layer 0 rows 152..303: npu x2 rep 0/311296 differ (max 0) | emu max 6.57e-05 rms 2.04e-07 of |v| 2.25, 0 over 1e-2 of row, worst row 138 head 13 ch 30 (npu -0.808798 emu -0.808864) | nan 0 | cpu-fp32 to emu max 0.00208
+attn check layer 0 rows 304..455: npu x2 rep 0/311296 differ (max 0) | emu max 4.31e-05 rms 2.97e-07 of |v| 2.25, 0 over 1e-2 of row, worst row 76 head 2 ch 105 (npu -0.0765689 emu -0.0765259) | nan 0 | cpu-fp32 to emu max 0.00274
+attn check layer 0 rows 456..603: npu x2 rep 3840/303104 differ (max 3.61) | emu max 27.4 rms 0.224 of |v| 2.25, 74675 over 1e-2 of row, worst row 135 head 4 ch 103 (npu 26.8734 emu -0.539123) | nan 0 | cpu-fp32 to emu max 0.00349
+attn check layer 0 rows 604..751: npu x2 rep 4288/303104 differ (max 3.67) | emu max 27.5 rms 0.272 of |v| 2.25, 72845 over 1e-2 of row, worst row 135 head 4 ch 103 (npu 26.8734 emu -0.610227) | nan 0 | cpu-fp32 to emu max 0.00418
+attn check layer 0 rows 752..899: npu x2 rep 5104/303104 differ (max 4.57) | emu max 27.5 rms 0.331 of |v| 2.25, 71956 over 1e-2 of row, worst row 135 head 5 ch 103 (npu 26.8734 emu -0.626857) | nan 0 | cpu-fp32 to emu max 0.00477
+attn check layer 0 rows 900..1047: npu x2 rep 6288/303104 differ (max 4.11) | emu max 102 rms 0.666 of |v| 2.25, 55122 over 1e-2 of row, worst row 79 head 13 ch 79 (npu 100.925 emu -0.577155) | nan 0 | cpu-fp32 to emu max 0.0055
+attn check layer 0 rows 1048..1195: npu x2 rep 6448/303104 differ (max 10.6) | emu max 102 rms 0.676 of |v| 1.38, 54650 over 1e-2 of row, worst row 79 head 12 ch 79 (npu 100.925 emu -0.643891) | nan 0 | cpu-fp32 to emu max 0.00643
+attn check layer 0 rows 1196..1343: npu x2 rep 7584/303104 differ (max 5) | emu max 101 rms 0.694 of |v| 2.25, 55014 over 1e-2 of row, worst row 79 head 13 ch 79 (npu 100.925 emu -0.548187) | nan 0 | cpu-fp32 to emu max 0.00698
+attn check layer 0 rows 1344..1491: npu x2 rep 7856/303104 differ (max 5.85) | emu max 103 rms 0.707 of |v| 2.25, 54611 over 1e-2 of row, worst row 79 head 13 ch 79 (npu 102.262 emu -0.568765) | nan 0 | cpu-fp32 to emu max 0.00756
+attn check layer 0 rows 1492..1639: npu x2 rep 8720/303104 differ (max 5.09) | emu max 103 rms 0.73 of |v| 1.38, 55333 over 1e-2 of row, worst row 79 head 13 ch 79 (npu 102.524 emu -0.536018) | nan 0 | cpu-fp32 to emu max 0.00819
+attn check layer 0 rows 1640..1787: npu x2 rep 8608/303104 differ (max 5.66) | emu max 105 rms 0.789 of |v| 2.25, 55374 over 1e-2 of row, worst row 79 head 12 ch 79 (npu 103.937 emu -0.654695) | nan 0 | cpu-fp32 to emu max 0.00936
+== H: the rung boundary, NPU default, 3 runs
+H.r1 words870 rc=0 text f02acbe9 prompt 1014 tok in 5513 ms gen 64 tok in 5148 ms, 12.43 tok/s peak 1205 MB | T 65->74C | V surface ladder: 32 64 128 256 512 1024  (5 repacks, 22 ms: 0 in alloc, 22 in block copy; 1120 of 1120 surfaces moved in place)
+H.r1 words965 rc=0 text ba7d9b66 prompt 1125 tok in 6249 ms gen 64 tok in 5452 ms, 11.74 tok/s peak 1229 MB | T 66->74C | V surface ladder: 32 64 128 256 512 1024 1152  (6 repacks, 34 ms: 0 in alloc, 34 in block copy; 1344 of 1344 surfaces moved in place)
+H.r2 words870 rc=0 text 8dbc07a3 prompt 1014 tok in 5490 ms gen 64 tok in 5142 ms, 12.45 tok/s peak 1205 MB | T 65->74C | V surface ladder: 32 64 128 256 512 1024  (5 repacks, 21 ms: 0 in alloc, 21 in block copy; 1120 of 1120 surfaces moved in place)
+H.r2 words965 rc=0 text 10e26205 prompt 1125 tok in 6249 ms gen 64 tok in 5027 ms, 12.73 tok/s peak 1229 MB | T 65->75C | V surface ladder: 32 64 128 256 512 1024 1152  (6 repacks, 34 ms: 0 in alloc, 34 in block copy; 1344 of 1344 surfaces moved in place)
+H.r3 words870 rc=0 text 474d123d prompt 1014 tok in 5518 ms gen 64 tok in 5124 ms, 12.49 tok/s peak 1205 MB | T 65->74C | V surface ladder: 32 64 128 256 512 1024  (5 repacks, 22 ms: 0 in alloc, 22 in block copy; 1120 of 1120 surfaces moved in place)
+H.r3 words965 rc=0 text 503de389 prompt 1125 tok in 6251 ms gen 64 tok in 5470 ms, 11.70 tok/s peak 1229 MB | T 65->74C | V surface ladder: 32 64 128 256 512 1024 1152  (6 repacks, 34 ms: 0 in alloc, 34 in block copy; 1344 of 1344 surfaces moved in place)
+== F: r484 repeat failure, prompt 2aacf737 from /home/gahingwoo/r76-squeeze-kit/long.txt, 3 reps
+F.r1 C0 rc=0 text 619d2eed prompt 1788 tok in 210384 ms gen 64 tok in 14767 ms, 4.33 tok/s peak 1357 MB | T 66->86C | refused  neverwritten 0 abandoned 0 retired 0 slow 0 timeout 0
+F.r1 N1 rc=0 text 5b0b1f95 prompt 1788 tok in 12088 ms gen 64 tok in 7245 ms, 8.83 tok/s peak 1374 MB | T 65->76C | refused  refused, neverwritten 0 abandoned 0 retired 0 slow 0 timeout 0
+F.r1 W1 rc=0 text 1db6f2cb prompt 1788 tok in 12032 ms gen 64 tok in 7107 ms, 9.01 tok/s peak 1374 MB | T 65->76C | refused  refused, neverwritten 0 abandoned 0 retired 0 slow 0 timeout 0
+F.r1 T1 rc=0 text 13af9ac8 prompt 1788 tok in 23528 ms gen 64 tok in 8365 ms, 7.65 tok/s peak 1374 MB | T 65->72C | refused  refused, neverwritten 0 abandoned 0 retired 0 slow 0 timeout 0
+F.r1 A0 rc=0 text 114a4f61 prompt 1788 tok in 24100 ms gen 64 tok in 7279 ms, 8.79 tok/s peak 1375 MB | T 65->77C | refused  neverwritten 0 abandoned 0 retired 0 slow 0 timeout 0
+F.r1 S0 rc=0 text 205ad481 prompt 1788 tok in 13512 ms gen 64 tok in 7293 ms, 8.78 tok/s peak 1375 MB | T 65->76C | refused  refused, neverwritten 0 abandoned 0 retired 0 slow 0 timeout 0
+F.r2 C0 rc=0 text 619d2eed prompt 1788 tok in 210441 ms gen 64 tok in 15039 ms, 4.26 tok/s peak 1357 MB | T 65->87C | refused  neverwritten 0 abandoned 0 retired 0 slow 0 timeout 0
+F.r2 N1 rc=0 text 8f257b21 prompt 1788 tok in 12087 ms gen 64 tok in 7263 ms, 8.81 tok/s peak 1374 MB | T 66->76C | refused  refused, neverwritten 0 abandoned 0 retired 0 slow 0 timeout 0
+F.r2 W1 rc=0 text 3e204f01 prompt 1788 tok in 11994 ms gen 64 tok in 7250 ms, 8.83 tok/s peak 1374 MB | T 66->76C | refused  refused, neverwritten 0 abandoned 0 retired 0 slow 0 timeout 0
+F.r2 T1 rc=0 text 2d3582b8 prompt 1788 tok in 23489 ms gen 64 tok in 8291 ms, 7.72 tok/s peak 1374 MB | T 65->72C | refused  refused, neverwritten 0 abandoned 0 retired 0 slow 0 timeout 0
+F.r2 A0 rc=0 text 114a4f61 prompt 1788 tok in 23859 ms gen 64 tok in 7072 ms, 9.05 tok/s peak 1375 MB | T 65->79C | refused  neverwritten 0 abandoned 0 retired 0 slow 0 timeout 0
+F.r2 S0 rc=0 text 35f1f04c prompt 1788 tok in 13528 ms gen 64 tok in 7247 ms, 8.83 tok/s peak 1375 MB | T 66->76C | refused  refused, neverwritten 0 abandoned 0 retired 0 slow 0 timeout 0
+F.r3 C0 rc=0 text 619d2eed prompt 1788 tok in 209405 ms gen 64 tok in 14920 ms, 4.29 tok/s peak 1357 MB | T 65->89C | refused  neverwritten 0 abandoned 0 retired 0 slow 0 timeout 0
+F.r3 N1 rc=0 text b4fee17f prompt 1788 tok in 12010 ms gen 64 tok in 7231 ms, 8.85 tok/s peak 1374 MB | T 65->76C | refused  refused, neverwritten 0 abandoned 0 retired 0 slow 0 timeout 0
+F.r3 W1 rc=0 text 944842e8 prompt 1788 tok in 12052 ms gen 64 tok in 7029 ms, 9.10 tok/s peak 1374 MB | T 66->77C | refused  refused, neverwritten 0 abandoned 0 retired 0 slow 0 timeout 0
+F.r3 T1 rc=0 text df42b1dc prompt 1788 tok in 23720 ms gen 64 tok in 8550 ms, 7.49 tok/s peak 1374 MB | T 65->72C | refused  refused, neverwritten 0 abandoned 0 retired 0 slow 0 timeout 0
+F.r3 A0 rc=0 text 114a4f61 prompt 1788 tok in 23837 ms gen 64 tok in 7265 ms, 8.81 tok/s peak 1375 MB | T 65->78C | refused  neverwritten 0 abandoned 0 retired 0 slow 0 timeout 0
+F.r3 S0 rc=0 text 1ff41a6f prompt 1788 tok in 13398 ms gen 64 tok in 7250 ms, 8.83 tok/s peak 1375 MB | T 65->76C | refused  refused, neverwritten 0 abandoned 0 retired 0 slow 0 timeout 0
+[    2.064050] platform 27700000.npu: Adding to iommu group 2
+[    2.070579] platform 27708000.npu: Adding to iommu group 3
+[    5.451028] [drm] Initialized rocket 0.0.0 for rknn on minor 0
+[    5.452272] rocket 27700000.npu: Rockchip NPU core 0 version: 1179210311
+[    5.494849] rocket 27708000.npu: Rockchip NPU core 1 version: 1179210311
+== governor at end: policy0 ondemand min 408000 max 2016000 cur 2016000 up=25 io=1 sdf=10 rate=200000; policy4 ondemand min 408000 max 2208000 cur 2208000 up=25 io=1 sdf=10 rate=200000; 
+== r76-squeeze kit done, 76 C
+R492DONE
