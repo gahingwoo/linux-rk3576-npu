@@ -1,0 +1,39 @@
+# run-q4b ed9dda93711d charsiu_run, d0141792bd20 charsiu_ppl, 2026-12-12T16:32:31Z 7.3.8-edge-rockchip64 boot f66e9f63
+# model 4280405792 bytes; W4_EXTRA=[CHARSIU_NPU_W4_GROUP_TAIL=1 CHARSIU_NPU_INT8_LAYERS=1:ffn_down]
+# governors:       3 performance 
+# npu devfreq: 1000000000 cur, 1000000000 min
+# other NPU users: none
+# mem: 7771 total, 7260 available MB, swap 3885 MB
+# temps C: 55 55 55 56 53 52 54  memavail 7259 MB
+# arms: w8 w4
+# smoke w4: int4 arm (CHARSIU_NPU3588_W4): 252 int4 tensors packed, 0 left on the CPU (int16 not certified) | staging 19355 ms gen 8 tok in 821 ms, 9.75 tok/s peak 4493 MB 
+# smoke: charsiu: rk3588 NPU: 2277 calls, 2277 rows, 29241 tasks, 253 tensors packed, 0 refused to the CPU, 769.0 ms on the device
+1 w8 p512 e3b0c44298fc1c14 
+1 w8 p3800 e3b0c44298fc1c14 
+1 w4 p512 2a22f82981ce8773 staging 27294 ms prompt 512 tok in 4341 ms gen 128 tok in 15141 ms, 8.45 tok/s peak 5595 MB 
+1 w4 p3800 163a42067627da18 staging 24239 ms prompt 3800 tok in 92364 ms gen 128 tok in 23455 ms, 5.46 tok/s peak 5010 MB 
+# temps C: 76 77 77 77 75 74 75  memavail 7242 MB
+2 w8 p512 e09e1e88b891d99d 
+2 w8 p3800 e3b0c44298fc1c14 
+2 w4 p512 2a22f82981ce8773 staging 28674 ms prompt 512 tok in 4338 ms gen 128 tok in 15573 ms, 8.22 tok/s peak 5522 MB 
+2 w4 p3800 163a42067627da18 staging 20102 ms prompt 3800 tok in 94643 ms gen 128 tok in 24268 ms, 5.27 tok/s peak 5514 MB 
+# temps C: 81 81 81 81 79 78 79  memavail 7251 MB
+3 w8 p512 e3b0c44298fc1c14 
+3 w8 p3800 e3b0c44298fc1c14 
+3 w4 p512 2a22f82981ce8773 staging 30632 ms prompt 512 tok in 4389 ms gen 128 tok in 15797 ms, 8.10 tok/s peak 5542 MB 
+3 w4 p3800 163a42067627da18 staging 20775 ms prompt 3800 tok in 102807 ms gen 128 tok in 24741 ms, 5.17 tok/s peak 5514 MB 
+# temps C: 80 80 80 80 78 77 78  memavail 7235 MB
+## ppl, logits fnv64 against the desk
+ppl w8 token  fnv64 NONE desk a70da87c89aa8975 DIFFERS
+ppl w8 batch  fnv64 NONE desk a70da87c89aa8975 DIFFERS
+ppl w8 wiki  fnv64 NONE desk e45c6b114bab7ad3 DIFFERS
+# temps C: 73 73 73 73 72 71 72  memavail 7410 MB
+ppl w4 token 24.2818 fnv64 14f0c5accdcd58f0 desk 14f0c5accdcd58f0 MATCH
+ppl w4 batch 24.2818 fnv64 14f0c5accdcd58f0 desk 14f0c5accdcd58f0 MATCH
+ppl w4 wiki 12.6542 fnv64 c3b48a4b23a1da7d desk c3b48a4b23a1da7d MATCH
+# temps C: 76 77 77 77 74 74 75  memavail 7254 MB
+## chat quality, w4 arm
+chat w4 rc=0 chat_quality: 29/30 passed, 0 broken, 1 missed the answer (allowed 2), 1612 s
+# temps C: 77 77 77 77 76 75 76  memavail 7348 MB
+Q4BDONE
+R499DONE
