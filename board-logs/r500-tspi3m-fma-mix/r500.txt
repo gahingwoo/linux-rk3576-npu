@@ -1,0 +1,30 @@
+# r500 2026-12-12T16:32:13Z 7.3.5-edge-rockchip64 charsiu v0.2.0-270-ga44087877348
+## ATTN_PV_FMA=1
+#  rep 1: charsiu: int4 steps chosen by calibration (/home/gahingwoo/zoo/Qwen3-0.6B-Q8_0.gguf.aclip), eight bits on 0-6:ffn_down,14-27:attn; CHARSIU_NPU_INT8_LAYERS= for all int4, CHARSIU_NPU_W4_ACLIP=0 for the plain steps
+#  rep 1: charsiu NPU: weights are int8, 2 devices
+#  rep 1: [load 123 ms | staging 6906 ms | prompt 520 tok in 3186 ms, 163.20 tok/s | gen 128 tok in 5789 ms, 22.11 tok/s | peak 1247 MB]
+#  rep 2: charsiu: int4 steps chosen by calibration (/home/gahingwoo/zoo/Qwen3-0.6B-Q8_0.gguf.aclip), eight bits on 0-6:ffn_down,14-27:attn; CHARSIU_NPU_INT8_LAYERS= for all int4, CHARSIU_NPU_W4_ACLIP=0 for the plain steps
+#  rep 2: charsiu NPU: weights are int8, 2 devices
+#  rep 2: [load 105 ms | staging 5266 ms | prompt 520 tok in 4924 ms, 105.60 tok/s | gen 128 tok in 5957 ms, 21.49 tok/s | peak 1315 MB]
+chat_quality: /home/gahingwoo/zoo/Qwen3-0.6B-Q8_0.gguf
+  binary  /opt/charsiu/charsiu_run (v0.2.0-270-ga44087877348)
+  config  CHARSIU_NPU=1 CHARSIU_NPU_QUANT=1 CHARSIU_NPU_W4V=1 CHARSIU_NPU_KMAX=1024 CHARSIU_NPU_W4_GROUP=1024 CHARSIU_NPU_MAXN=262144 CHARSIU_COEF_ELEMS=65536 CHARSIU_CPUS=4-7 CHARSIU_KV16=1 CHARSIU_ATTN_PV_FMA=1
+  passes  greedy sampled, 128 tokens a reply
+MISS  sampled sub         no answer (wanted 1 of 9|nine, found 0)
+                               | <think> Okay, the user is asking for 15 minus 6. Let me think about how to approach this. 
+chat_quality: 29/30 passed, 0 broken, 1 missed the answer (allowed 2), 387 s
+chat_quality: PASS
+## ATTN_PV_FMA=0
+#  rep 1: charsiu: int4 steps chosen by calibration (/home/gahingwoo/zoo/Qwen3-0.6B-Q8_0.gguf.aclip), eight bits on 0-6:ffn_down,14-27:attn; CHARSIU_NPU_INT8_LAYERS= for all int4, CHARSIU_NPU_W4_ACLIP=0 for the plain steps
+#  rep 1: charsiu NPU: weights are int8, 2 devices
+#  rep 1: [load 107 ms | staging 5501 ms | prompt 520 tok in 5007 ms, 103.85 tok/s | gen 128 tok in 6358 ms, 20.13 tok/s | peak 1379 MB]
+#  rep 2: charsiu: int4 steps chosen by calibration (/home/gahingwoo/zoo/Qwen3-0.6B-Q8_0.gguf.aclip), eight bits on 0-6:ffn_down,14-27:attn; CHARSIU_NPU_INT8_LAYERS= for all int4, CHARSIU_NPU_W4_ACLIP=0 for the plain steps
+#  rep 2: charsiu NPU: weights are int8, 2 devices
+#  rep 2: [load 92 ms | staging 6054 ms | prompt 520 tok in 4881 ms, 106.53 tok/s | gen 128 tok in 6424 ms, 19.92 tok/s | peak 1374 MB]
+chat_quality: /home/gahingwoo/zoo/Qwen3-0.6B-Q8_0.gguf
+  binary  /opt/charsiu/charsiu_run (v0.2.0-270-ga44087877348)
+  config  CHARSIU_NPU=1 CHARSIU_NPU_QUANT=1 CHARSIU_NPU_W4V=1 CHARSIU_NPU_KMAX=1024 CHARSIU_NPU_W4_GROUP=1024 CHARSIU_NPU_MAXN=262144 CHARSIU_COEF_ELEMS=65536 CHARSIU_CPUS=4-7 CHARSIU_KV16=1 CHARSIU_ATTN_PV_FMA=0
+  passes  greedy sampled, 128 tokens a reply
+chat_quality: 30/30 passed, 0 broken, 0 missed the answer (allowed 2), 377 s
+chat_quality: PASS
+R500DONE
