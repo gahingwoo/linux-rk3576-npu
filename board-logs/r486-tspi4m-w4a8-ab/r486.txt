@@ -1,0 +1,43 @@
+# r486: RK3588 W4A8 decode A/B (wf/w4a8-wire 5dfef8c), TaishanPi 4M, no fan
+# run-w4-ab c4c492ffaaf8 charsiu_run, eb54c0ec1c39 charsiu_ppl, 2026-12-12T07:59:30Z 7.3.8-edge-rockchip64 boot f66e9f63
+# governors:       3 performance 
+# npu devfreq: 1000000000 cur, 1000000000 min
+# other NPU users: none
+# temps C: 40 40 40 40 39 39 39
+# smoke Qwen3-0.6B-Q8_0 w4: int4 arm (CHARSIU_NPU3588_W4): 134 int4 tensors packed, 0 left on the CPU (int16 not certified) | gen 8 tok in 161 ms, 49.83 tok/s
+# smoke Qwen3-1.7B-Q8_0 w4: int4 arm (CHARSIU_NPU3588_W4): 197 int4 tensors packed, 0 left on the CPU (int16 not certified) | gen 8 tok in 357 ms, 22.41 tok/s
+## Qwen3-0.6B-Q8_0
+1 Qwen3-0.6B-Q8_0 w8 ce4c18cce6b52617 prompt 127 tok in 208 ms gen 128 tok in 3723 ms, 34.38 tok/s peak 1283 MB 
+1 Qwen3-0.6B-Q8_0 w4 d9b1c73611ec7f1a prompt 127 tok in 196 ms gen 128 tok in 2856 ms, 44.82 tok/s peak 1054 MB 
+# temps C: 49 49 49 49 48 47 48
+2 Qwen3-0.6B-Q8_0 w8 ce4c18cce6b52617 prompt 127 tok in 213 ms gen 128 tok in 3657 ms, 35.00 tok/s peak 1283 MB 
+2 Qwen3-0.6B-Q8_0 w4 d9b1c73611ec7f1a prompt 127 tok in 200 ms gen 128 tok in 2860 ms, 44.75 tok/s peak 1054 MB 
+# temps C: 49 49 49 49 48 47 48
+3 Qwen3-0.6B-Q8_0 w8 ce4c18cce6b52617 prompt 127 tok in 213 ms gen 128 tok in 3692 ms, 34.67 tok/s peak 1283 MB 
+3 Qwen3-0.6B-Q8_0 w4 d9b1c73611ec7f1a prompt 127 tok in 199 ms gen 128 tok in 2852 ms, 44.89 tok/s peak 1054 MB 
+# temps C: 49 49 49 49 47 46 47
+## Qwen3-1.7B-Q8_0
+1 Qwen3-1.7B-Q8_0 w8 4bc4e6e7f4d23a3e prompt 127 tok in 413 ms gen 128 tok in 8732 ms, 14.66 tok/s peak 3493 MB 
+1 Qwen3-1.7B-Q8_0 w4 00d266171f3a3dac prompt 127 tok in 392 ms gen 128 tok in 6006 ms, 21.31 tok/s peak 2693 MB 
+# temps C: 48 48 48 48 46 45 46
+2 Qwen3-1.7B-Q8_0 w8 4bc4e6e7f4d23a3e prompt 127 tok in 469 ms gen 128 tok in 8812 ms, 14.53 tok/s peak 3493 MB 
+2 Qwen3-1.7B-Q8_0 w4 00d266171f3a3dac prompt 127 tok in 387 ms gen 128 tok in 5988 ms, 21.38 tok/s peak 2691 MB 
+# temps C: 48 48 48 48 46 45 47
+3 Qwen3-1.7B-Q8_0 w8 4bc4e6e7f4d23a3e prompt 127 tok in 421 ms gen 128 tok in 8696 ms, 14.72 tok/s peak 3496 MB 
+3 Qwen3-1.7B-Q8_0 w4 00d266171f3a3dac prompt 127 tok in 387 ms gen 128 tok in 5997 ms, 21.34 tok/s peak 2693 MB 
+# temps C: 47 47 47 47 46 45 46
+## ppl, long.txt -n 300, logits fnv64 against the desk
+ppl Qwen3-0.6B-Q8_0 w8 token 37.1589 fnv64 d57b915dce940114 desk d57b915dce940114 MATCH
+ppl Qwen3-0.6B-Q8_0 w8 batch 37.1589 fnv64 d57b915dce940114 desk d57b915dce940114 MATCH
+ppl Qwen3-0.6B-Q8_0 w4 token 39.9557 fnv64 9e8fca7176bf8426 desk 9e8fca7176bf8426 MATCH
+ppl Qwen3-0.6B-Q8_0 w4 batch 39.9557 fnv64 9e8fca7176bf8426 desk 9e8fca7176bf8426 MATCH
+ppl Qwen3-1.7B-Q8_0 w8 token 21.6704 fnv64 f9e192164e358deb desk f9e192164e358deb MATCH
+ppl Qwen3-1.7B-Q8_0 w8 batch 21.6704 fnv64 f9e192164e358deb desk f9e192164e358deb MATCH
+ppl Qwen3-1.7B-Q8_0 w4 token 22.2311 fnv64 9d799f392c0b7a8a desk 9d799f392c0b7a8a MATCH
+ppl Qwen3-1.7B-Q8_0 w4 batch 22.2311 fnv64 9d799f392c0b7a8a desk 9d799f392c0b7a8a MATCH
+## chat quality, w4 arm
+chat Qwen3-0.6B-Q8_0 w4 rc=0 chat_quality: 29/30 passed, 0 broken, 1 missed the answer (allowed 2), 285 s
+# temps C: 46 46 46 47 45 45 45
+chat Qwen3-1.7B-Q8_0 w4 rc=0 chat_quality: 30/30 passed, 0 broken, 0 missed the answer (allowed 2), 623 s
+# temps C: 46 46 46 47 45 45 46
+W4ABDONE
