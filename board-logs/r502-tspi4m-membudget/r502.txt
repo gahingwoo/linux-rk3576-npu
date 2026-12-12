@@ -1,0 +1,74 @@
+# mem_budget_board rk3588 7.3.8-edge-rockchip64, MemTotal:        7958436 kB
+# defaults: CHARSIU_NPU=1 CHARSIU_NPU_QUANT=1 CHARSIU_NPU3588_CORES=3 CHARSIU_NPU_KMAX=1024 CHARSIU_NPU_W4_GROUP=1024 CHARSIU_NPU_MAXN=262144 CHARSIU_COEF_ELEMS=65536 CHARSIU_CPUS=4-7 CHARSIU_DIAG=0 CHARSIU_MEM_VERBOSE=1
+## Llama-3.2-1B-Instruct-Q8_0.gguf 1259 MB
+#   before: MemAvailable:    7511168 kB
+#   charsiu: memory: int8 w8a8 at -c 2048 (rk3588) needs 2686 MB, 7307 MB available (6850 after the margin): all on the NPU
+#   charsiu: memory plan full: device 1180 MB, host codes 1178 MB, host scales 7 MB, gguf of the projections 1252 MB, fixed 257 MB (KV and scratch), NPU buffers 64 MB, attention mirror 64 MB; avail 7307 MB, margin 457 MB; need 2686 MB (full 2686, cpu 1510); 17 of 17 units staged
+#   charsiu: memory after the load: device buffers 1180 MB (peak 1180), host codes 1178 MB (peak 1178); RssAnon 1217 MB, RssFile 1259 MB, RssShmem 0 MB, VmHWM 2477 MB; MemAvailable 4890 MB
+#   charsiu: memory at the end: device buffers 1202 MB (peak 1202), host codes 1178 MB (peak 1178); RssAnon 1226 MB, RssFile 1259 MB, RssShmem 0 MB, VmHWM 2488 MB; MemAvailable 4869 MB
+#   text: <|begin_of_text|>The capital of France is Paris. The Eiffel Tower is located in Paris. The Louvre Museum is also located in Paris. The E  
+#   [load 7549 ms | staging 1415 ms | prompt 6 tok in 64 ms, 94.19 tok/s | gen 24 tok in 992 ms, 24.19 tok/s | peak 2489 MB]
+#   rc 0, OOM kills during the run: 0
+#   after: MemAvailable:    7381548 kB
+## Phi-3.5-mini-instruct-Q4_0.gguf 2081 MB
+#   before: MemAvailable:    7381308 kB
+#   charsiu: memory: int8 w8a8 at -c 2048 (rk3588) needs 9554 MB with a host copy of every weight and 7205 MB is available (6755 after the margin): the host copies are dropped after staging (6098 MB), and the CPU's share of decode is off; CHARSIU_MEM_BUDGET=0 to keep them
+#   charsiu: memory plan release: device 3553 MB, host codes 3550 MB, host scales 18 MB, gguf of the projections 2027 MB, fixed 2369 MB (KV and scratch), NPU buffers 64 MB, attention mirror 768 MB; avail 7205 MB, margin 450 MB; need 6098 MB (full 9554, cpu 4396); 33 of 33 units staged
+#   charsiu: memory: the long-prompt attention mirror (768 MB at -c 2048) does not fit beside the weights; long prompts' attention stays on the CPU
+#   charsiu: memory after the load: device buffers 3553 MB (peak 3553), host codes 0 MB (peak 94); RssAnon 33 MB, RssFile 1290 MB, RssShmem 0 MB, VmHWM 1619 MB; MemAvailable 3709 MB
+#   charsiu: memory at the end: device buffers 3562 MB (peak 3562), host codes 0 MB (peak 94); RssAnon 75 MB, RssFile 1227 MB, RssShmem 0 MB, VmHWM 1619 MB; MemAvailable 3634 MB
+#   text:  The capital of France is Paris.                        
+#   [load 19 ms | staging 12510 ms | prompt 5 tok in 234 ms, 21.38 tok/s | gen 24 tok in 3276 ms, 7.33 tok/s | peak 1619 MB]
+#   rc 0, OOM kills during the run: 0
+#   after: MemAvailable:    7467936 kB
+## Qwen3-0.6B-Q8_0.gguf 767 MB
+#   before: MemAvailable:    7467464 kB
+#   charsiu: memory: int8 w8a8 at -c 2048 (rk3588) needs 1481 MB, 7333 MB available (6875 after the margin): all on the NPU
+#   charsiu: memory plan full: device 339 MB, host codes 337 MB, host scales 4 MB, gguf of the projections 604 MB, fixed 738 MB (KV and scratch), NPU buffers 64 MB, attention mirror 224 MB; avail 7333 MB, margin 458 MB; need 1481 MB (full 1481, cpu 1341); 29 of 29 units staged
+#   charsiu: memory after the load: device buffers 339 MB (peak 339), host codes 337 MB (peak 337); RssAnon 374 MB, RssFile 611 MB, RssShmem 0 MB, VmHWM 985 MB; MemAvailable 6623 MB
+#   charsiu: memory at the end: device buffers 354 MB (peak 354), host codes 337 MB (peak 337); RssAnon 387 MB, RssFile 611 MB, RssShmem 0 MB, VmHWM 1002 MB; MemAvailable 6598 MB
+#   text: The capital of France is Paris, and the capital of France is also the capital of the country. So, the capital of France is also the  
+#   [load 4727 ms | staging 2191 ms | prompt 5 tok in 33 ms, 150.89 tok/s | gen 24 tok in 362 ms, 66.22 tok/s | peak 1002 MB]
+#   rc 0, OOM kills during the run: 0
+#   after: MemAvailable:    7415476 kB
+## Qwen3-1.7B-Q8_0.gguf 1749 MB
+#   before: MemAvailable:    7416616 kB
+#   charsiu: memory: int4 W4A8 at -c 2048 (rk3588) needs 2454 MB, 7340 MB available (6881 after the margin): all on the NPU
+#   charsiu: memory plan full: device 823 MB, host codes 820 MB, host scales 9 MB, gguf of the projections 1743 MB, fixed 738 MB (KV and scratch), NPU buffers 64 MB, attention mirror 224 MB; avail 7340 MB, margin 459 MB; need 2454 MB (full 2454, cpu 2481); 29 of 29 units staged
+#   charsiu: memory after the load: device buffers 823 MB (peak 823), host codes 820 MB (peak 820); RssAnon 872 MB, RssFile 1750 MB, RssShmem 0 MB, VmHWM 2622 MB; MemAvailable 5652 MB
+#   charsiu: memory at the end: device buffers 850 MB (peak 850), host codes 820 MB (peak 820); RssAnon 890 MB, RssFile 1750 MB, RssShmem 0 MB, VmHWM 2643 MB; MemAvailable 5595 MB
+#   text: The capital of France is Paris. The capital of France is Paris. The capital of France is Paris. The capital of France is Paris. The  
+#   [load 10623 ms | staging 7187 ms | prompt 5 tok in 67 ms, 74.77 tok/s | gen 24 tok in 451 ms, 53.23 tok/s | peak 2644 MB]
+#   rc 0, OOM kills during the run: 0
+#   after: MemAvailable:    7424164 kB
+## SmolLM2-1.7B-Instruct-Q4_0.gguf 947 MB
+#   before: MemAvailable:    7424060 kB
+#   charsiu: memory: int8 w8a8 at -c 2048 (rk3588) needs 4556 MB, 7241 MB available (6789 after the margin): all on the NPU
+#   charsiu: memory plan full: device 1634 MB, host codes 1632 MB, host scales 9 MB, gguf of the projections 946 MB, fixed 1217 MB (KV and scratch), NPU buffers 64 MB, attention mirror 384 MB; avail 7241 MB, margin 453 MB; need 4556 MB (full 4556, cpu 2163); 25 of 25 units staged
+#   charsiu: memory after the load: device buffers 1634 MB (peak 1634), host codes 1632 MB (peak 1632); RssAnon 1646 MB, RssFile 947 MB, RssShmem 0 MB, VmHWM 2593 MB; MemAvailable 4066 MB
+#   charsiu: memory at the end: device buffers 1649 MB (peak 1649), host codes 1632 MB (peak 1632); RssAnon 1678 MB, RssFile 929 MB, RssShmem 0 MB, VmHWM 2614 MB; MemAvailable 4002 MB
+#   text: The capital of France is Paris.  The Eiffel Tower is a famous landmark in Paris.  The Louvre is another famous landmark in Paris  
+#   [load 35 ms | staging 6285 ms | prompt 5 tok in 97 ms, 51.58 tok/s | gen 24 tok in 1538 ms, 15.61 tok/s | peak 2614 MB]
+#   rc 0, OOM kills during the run: 0
+#   after: MemAvailable:    7508736 kB
+## gemma-3-1b-it-Q4_0.gguf 688 MB
+#   before: MemAvailable:    7508676 kB
+#   charsiu: memory: int8 w8a8 at -c 2048 (rk3588) needs 2204 MB, 7296 MB available (6840 after the margin): all on the NPU
+#   charsiu: memory plan full: device 956 MB, host codes 953 MB, host scales 9 MB, gguf of the projections 682 MB, fixed 223 MB (KV and scratch), NPU buffers 64 MB, attention mirror 52 MB; avail 7296 MB, margin 456 MB; need 2204 MB (full 2204, cpu 904); 27 of 27 units staged
+#   charsiu: memory after the load: device buffers 956 MB (peak 956), host codes 953 MB (peak 953); RssAnon 983 MB, RssFile 682 MB, RssShmem 0 MB, VmHWM 1666 MB; MemAvailable 5372 MB
+#   charsiu: memory at the end: device buffers 990 MB (peak 990), host codes 953 MB (peak 953); RssAnon 988 MB, RssFile 682 MB, RssShmem 0 MB, VmHWM 1676 MB; MemAvailable 5340 MB
+#   text: <bos> The capital of France is Paris.  The Eiffel Tower is a famous landmark in Paris.  The Louvre Museum houses many famous artworks.  The  
+#   [load 110 ms | staging 4295 ms | prompt 6 tok in 59 ms, 102.07 tok/s | gen 24 tok in 960 ms, 25.00 tok/s | peak 1677 MB]
+#   rc 0, OOM kills during the run: 0
+#   after: MemAvailable:    7486436 kB
+## Qwen3-4B-Q8_0.gguf 4082 MB
+#   before: MemAvailable:    7488032 kB
+#   charsiu: memory: int8 w8a8 at -c 2048 (rk3588) needs 8691 MB with a host copy of every weight and 7292 MB is available (6836 after the margin): the host copies are dropped after staging (5226 MB), and the CPU's share of decode is off; CHARSIU_MEM_BUDGET=0 to keep them
+#   charsiu: memory plan release: device 3839 MB, host codes 3836 MB, host scales 22 MB, gguf of the projections 4076 MB, fixed 930 MB (KV and scratch), NPU buffers 64 MB, attention mirror 288 MB; avail 7292 MB, margin 456 MB; need 5226 MB (full 8691, cpu 5006); 37 of 37 units staged
+#   charsiu: memory after the load: device buffers 3839 MB (peak 3839), host codes 0 MB (peak 371); RssAnon 79 MB, RssFile 2621 MB, RssShmem 0 MB, VmHWM 3379 MB; MemAvailable 3349 MB
+#   charsiu: memory at the end: device buffers 3862 MB (peak 3862), host codes 0 MB (peak 371); RssAnon 93 MB, RssFile 2305 MB, RssShmem 0 MB, VmHWM 3379 MB; MemAvailable 3342 MB
+#   text: The capital of France is Paris. The capital of Germany is Berlin. The capital of Italy is Rome. The capital of Spain is Madrid. The  
+#   [load 115 ms | staging 21288 ms | prompt 5 tok in 245 ms, 20.37 tok/s | gen 24 tok in 3340 ms, 7.19 tok/s | peak 3379 MB]
+#   rc 0, OOM kills during the run: 0
+#   after: MemAvailable:    7472520 kB
+MEMBUDGETDONE
