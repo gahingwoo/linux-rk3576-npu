@@ -1,0 +1,89 @@
+# r493: RK3588 long-prompt attention on the NPU (wf/npu-longattn 3bf438a), TaishanPi 4M, no fan
+fixed: CHARSIU_NPU=1 CHARSIU_NPU_QUANT=1 CHARSIU_NPU_W4V=0 CHARSIU_NPU3588_CORES=3 CHARSIU_NPU3588_SIZED=1 CHARSIU_PREFILL_PIPE=1 CHARSIU_PREFILL_PIPE_ONE=96 CHARSIU_PREFILL_PIPE_LAG=1 CHARSIU_PREFILL_PIPE_SPLIT=0 CHARSIU_PREFILL_WIDE=1 CHARSIU_ATTN_PV_FMA=0 -c 3584
+boot f66e9f63 7.3.8-edge-rockchip64 governor performance npu 1000000000 mem 7771 MB, 7293 available
+temps 49000 49000 49000 49923 48076 48076 49000 
+v0.2.0-128-g3bf438aa6d5e
+== prompt ms, text sha (-n 16, --spec 0, -t 4), 3 reps interleaved; lattn: the arm's own summary
+1 512 cpu text 9ddb5e80 prompt 512 tok in 1109 ms | lattn 
+1 512 npu text a5a72d97 prompt 512 tok in 1049 ms | lattn 56 layer calls 0 refused ms mirror 28.6, q pack 37.0, scores 67.5, softmax 125.2, values 22.4, sum 57.2, alloc 51.8 
+1 512 npu1k text 9ddb5e80 prompt 512 tok in 1130 ms | lattn 0 layer calls 0 refused ms mirror 0.0, q pack 0.0, scores 0.0, softmax 0.0, values 0.0, sum 0.0, alloc 0.0 
+1 512 q3 text fca2161c prompt 512 tok in 1180 ms | lattn 56 layer calls 0 refused ms mirror 48.2, q pack 92.9, scores 80.4, softmax 130.3, values 21.4, sum 63.7, alloc 88.7 
+temps 57307 58230 58230 58230 56384 54538 56384 
+1 1023 cpu text 2ee27924 prompt 1023 tok in 3206 ms | lattn 
+1 1023 npu text 6455e2a9 prompt 1023 tok in 2422 ms | lattn 112 layer calls 0 refused ms mirror 57.7, q pack 70.8, scores 181.8, softmax 436.6, values 61.0, sum 187.9, alloc 121.7 
+1 1023 npu1k text c5ffcfbb prompt 1023 tok in 2872 ms | lattn 28 layer calls 0 refused ms mirror 48.8, q pack 20.1, scores 66.7, softmax 173.8, values 21.6, sum 67.4, alloc 90.2 
+1 1023 q3 text 364cdd63 prompt 1023 tok in 2713 ms | lattn 112 layer calls 0 refused ms mirror 95.9, q pack 185.1, scores 226.0, softmax 448.6, values 60.1, sum 198.9, alloc 189.1 
+temps 61000 61000 61000 61000 59153 58230 60076 
+1 2049 cpu text d9272119 prompt 2049 tok in 10557 ms | lattn 
+1 2049 npu text d9272119 prompt 2049 tok in 6155 ms | lattn 252 layer calls 0 refused ms mirror 124.1, q pack 143.0, scores 581.2, softmax 1579.2, values 176.8, sum 554.9, alloc 297.9 
+1 2049 npu1k text 15166436 prompt 2049 tok in 7023 ms | lattn 140 layer calls 0 refused ms mirror 112.0, q pack 82.3, scores 434.7, softmax 1206.9, values 137.5, sum 406.5, alloc 242.4 
+1 2049 q3 text d9272119 prompt 2049 tok in 6858 ms | lattn 252 layer calls 0 refused ms mirror 201.5, q pack 356.0, scores 726.7, softmax 1657.3, values 179.8, sum 593.4, alloc 461.3 
+1 2049 nopipe text d9272119 prompt 2049 tok in 6632 ms | lattn 252 layer calls 0 refused ms mirror 127.6, q pack 147.1, scores 854.3, softmax 1414.2, values 603.5, sum 462.2, alloc 305.9 
+temps 65615 65615 65615 65615 64692 63769 64692 
+1 3407 cpu text 2a2439af prompt 3407 tok in 26478 ms | lattn 
+1 3407 npu text 75f9ab1e prompt 3407 tok in 12779 ms | lattn 392 layer calls 0 refused ms mirror 201.4, q pack 234.7, scores 1483.5, softmax 4156.4, values 406.5, sum 1356.2, alloc 481.6 
+1 3407 npu1k text c4da1450 prompt 3407 tok in 13079 ms | lattn 308 layer calls 0 refused ms mirror 191.2, q pack 211.0, scores 1260.7, softmax 3871.4, values 327.1, sum 1241.9, alloc 451.5 
+1 3407 q3 text ad00656e prompt 3407 tok in 13806 ms | lattn 392 layer calls 0 refused ms mirror 322.8, q pack 606.5, scores 1742.2, softmax 4290.3, values 364.4, sum 1387.9, alloc 705.2 
+1 3407 nopipe text 75f9ab1e prompt 3407 tok in 13948 ms | lattn 392 layer calls 0 refused ms mirror 201.7, q pack 234.8, scores 2255.3, softmax 3825.2, values 1361.8, sum 1117.5, alloc 498.1 
+temps 72076 72076 72076 72076 70230 69307 70230 
+2 512 cpu text 9ddb5e80 prompt 512 tok in 1124 ms | lattn 
+2 512 npu text a5a72d97 prompt 512 tok in 1058 ms | lattn 56 layer calls 0 refused ms mirror 29.2, q pack 36.8, scores 71.2, softmax 127.5, values 22.6, sum 57.5, alloc 52.1 
+2 512 npu1k text 9ddb5e80 prompt 512 tok in 1129 ms | lattn 0 layer calls 0 refused ms mirror 0.0, q pack 0.0, scores 0.0, softmax 0.0, values 0.0, sum 0.0, alloc 0.0 
+2 512 q3 text fca2161c prompt 512 tok in 1193 ms | lattn 56 layer calls 0 refused ms mirror 47.4, q pack 95.4, scores 80.0, softmax 133.2, values 22.1, sum 63.0, alloc 92.0 
+temps 72076 73000 73000 73000 71153 70230 71153 
+2 1023 cpu text 2ee27924 prompt 1023 tok in 3233 ms | lattn 
+2 1023 npu text 6455e2a9 prompt 1023 tok in 2466 ms | lattn 112 layer calls 0 refused ms mirror 59.1, q pack 71.8, scores 176.8, softmax 442.7, values 68.1, sum 190.8, alloc 121.4 
+2 1023 npu1k text c5ffcfbb prompt 1023 tok in 2874 ms | lattn 28 layer calls 0 refused ms mirror 50.0, q pack 20.5, scores 67.7, softmax 175.0, values 21.2, sum 67.6, alloc 92.9 
+2 1023 q3 text 364cdd63 prompt 1023 tok in 2732 ms | lattn 112 layer calls 0 refused ms mirror 96.5, q pack 189.4, scores 219.5, softmax 453.8, values 59.4, sum 200.8, alloc 192.5 
+temps 73000 73923 73923 73923 72076 71153 72076 
+2 2049 cpu text d9272119 prompt 2049 tok in 10827 ms | lattn 
+2 2049 npu text d9272119 prompt 2049 tok in 6386 ms | lattn 252 layer calls 0 refused ms mirror 127.9, q pack 151.4, scores 686.8, softmax 1600.5, values 230.5, sum 587.3, alloc 303.3 
+2 2049 npu1k text 15166436 prompt 2049 tok in 7152 ms | lattn 140 layer calls 0 refused ms mirror 112.8, q pack 84.9, scores 482.6, softmax 1203.7, values 151.8, sum 417.5, alloc 245.2 
+2 2049 q3 text d9272119 prompt 2049 tok in 6875 ms | lattn 252 layer calls 0 refused ms mirror 206.0, q pack 363.2, scores 732.2, softmax 1667.1, values 178.2, sum 593.2, alloc 466.9 
+2 2049 nopipe text d9272119 prompt 2049 tok in 6590 ms | lattn 252 layer calls 0 refused ms mirror 126.9, q pack 147.1, scores 846.9, softmax 1414.6, values 592.9, sum 456.0, alloc 306.9 
+temps 75769 75769 75769 75769 73923 73000 73923 
+2 3407 cpu text 2a2439af prompt 3407 tok in 27429 ms | lattn 
+2 3407 npu text 75f9ab1e prompt 3407 tok in 12776 ms | lattn 392 layer calls 0 refused ms mirror 195.0, q pack 238.1, scores 1477.5, softmax 4200.5, values 390.2, sum 1359.4, alloc 479.7 
+2 3407 npu1k text c4da1450 prompt 3407 tok in 13091 ms | lattn 308 layer calls 0 refused ms mirror 186.1, q pack 193.2, scores 1333.0, softmax 3879.1, values 345.9, sum 1228.4, alloc 445.3 
+2 3407 q3 text ad00656e prompt 3407 tok in 13770 ms | lattn 392 layer calls 0 refused ms mirror 312.9, q pack 591.1, scores 1715.4, softmax 4319.6, values 361.5, sum 1368.0, alloc 698.0 
+2 3407 nopipe text 75f9ab1e prompt 3407 tok in 13963 ms | lattn 392 layer calls 0 refused ms mirror 200.8, q pack 239.1, scores 2274.5, softmax 3844.4, values 1340.0, sum 1120.4, alloc 494.6 
+temps 51769 52692 52692 52692 50846 49923 50846 
+3 512 cpu text 9ddb5e80 prompt 512 tok in 1127 ms | lattn 
+3 512 npu text a5a72d97 prompt 512 tok in 1036 ms | lattn 56 layer calls 0 refused ms mirror 28.5, q pack 35.3, scores 61.1, softmax 125.6, values 22.1, sum 56.4, alloc 50.2 
+3 512 npu1k text 9ddb5e80 prompt 512 tok in 1116 ms | lattn 0 layer calls 0 refused ms mirror 0.0, q pack 0.0, scores 0.0, softmax 0.0, values 0.0, sum 0.0, alloc 0.0 
+3 512 q3 text fca2161c prompt 512 tok in 1197 ms | lattn 56 layer calls 0 refused ms mirror 46.7, q pack 96.3, scores 86.7, softmax 130.1, values 21.4, sum 62.9, alloc 89.2 
+temps 49923 50846 50846 50846 49000 48076 49000 
+3 1023 cpu text 2ee27924 prompt 1023 tok in 3215 ms | lattn 
+3 1023 npu text 6455e2a9 prompt 1023 tok in 2446 ms | lattn 112 layer calls 0 refused ms mirror 59.1, q pack 73.3, scores 181.8, softmax 441.7, values 66.7, sum 189.2, alloc 120.4 
+3 1023 npu1k text c5ffcfbb prompt 1023 tok in 2831 ms | lattn 28 layer calls 0 refused ms mirror 49.5, q pack 19.6, scores 60.2, softmax 171.7, values 19.6, sum 67.5, alloc 89.2 
+3 1023 q3 text 364cdd63 prompt 1023 tok in 2713 ms | lattn 112 layer calls 0 refused ms mirror 95.9, q pack 187.8, scores 221.2, softmax 449.2, values 59.4, sum 201.5, alloc 188.9 
+temps 49923 49923 49923 49923 48076 47153 48076 
+3 2049 cpu text d9272119 prompt 2049 tok in 10594 ms | lattn 
+3 2049 npu text d9272119 prompt 2049 tok in 6203 ms | lattn 252 layer calls 0 refused ms mirror 127.0, q pack 146.1, scores 600.3, softmax 1574.8, values 198.1, sum 568.3, alloc 296.7 
+3 2049 npu1k text 15166436 prompt 2049 tok in 7070 ms | lattn 140 layer calls 0 refused ms mirror 111.7, q pack 86.9, scores 457.3, softmax 1187.5, values 157.5, sum 428.0, alloc 240.5 
+3 2049 q3 text d9272119 prompt 2049 tok in 6839 ms | lattn 252 layer calls 0 refused ms mirror 199.8, q pack 361.5, scores 730.0, softmax 1640.6, values 176.9, sum 592.9, alloc 460.1 
+3 2049 nopipe text d9272119 prompt 2049 tok in 6553 ms | lattn 252 layer calls 0 refused ms mirror 126.6, q pack 144.6, scores 848.1, softmax 1398.3, values 583.7, sum 449.0, alloc 304.9 
+temps 48076 48076 48076 48076 47153 46230 47153 
+3 3407 cpu text 2a2439af prompt 3407 tok in 26206 ms | lattn 
+3 3407 npu text 75f9ab1e prompt 3407 tok in 12613 ms | lattn 392 layer calls 0 refused ms mirror 199.7, q pack 239.9, scores 1413.7, softmax 4122.2, values 388.1, sum 1351.3, alloc 475.6 
+3 3407 npu1k text c4da1450 prompt 3407 tok in 13023 ms | lattn 308 layer calls 0 refused ms mirror 184.1, q pack 207.4, scores 1238.9, softmax 3881.7, values 343.7, sum 1240.4, alloc 442.3 
+3 3407 q3 text ad00656e prompt 3407 tok in 13740 ms | lattn 392 layer calls 0 refused ms mirror 313.9, q pack 594.9, scores 1713.8, softmax 4269.4, values 360.9, sum 1398.3, alloc 692.8 
+3 3407 nopipe text 75f9ab1e prompt 3407 tok in 14054 ms | lattn 392 layer calls 0 refused ms mirror 199.4, q pack 239.6, scores 2248.3, softmax 3891.9, values 1375.8, sum 1140.2, alloc 489.3 
+temps 47153 47153 47153 47153 46230 44384 45307 
+== stage table at 2049 tokens, cpu against npu (CHARSIU_STAGES=1 turns the prefill pipeline off)
+stages cpu prompt 2049 tok in 10757 ms | 5.22 ms a row (10703 ms; 0 ms of staging excluded) |  attention 4.02 ms a row 77.1%
+stages npu prompt 2049 tok in 6147 ms | 2.97 ms a row (6091 ms; 0 ms of staging excluded) |  attention 1.82 ms a row 61.3%
+== ppl (charsiu_ppl longcat.txt --batch, CHARSIU_PREFILL_CHUNK=128): fnv64 and ppl
+ppl 2048 cpu fnv64 bac79633f9eee47e ppl 32.4912 | lattn 
+ppl 2048 npu fnv64 2b6fceb53b2c12ab ppl 33.1196 | lattn 448 layer calls 0 refused 
+ppl 2048 q3 fnv64 de0ae561c964a809 ppl 33.3529 | lattn 448 layer calls 0 refused 
+ppl 2048 npu1k fnv64 ec115b1532c7a775 ppl 32.4940 | lattn 252 layer calls 0 refused 
+ppl 3407 cpu fnv64 3e27a77a20586b8e ppl 28.1085 | lattn 
+ppl 3407 npu fnv64 e60ca192b4567ab1 ppl 28.7380 | lattn 756 layer calls 0 refused 
+ppl 3407 q3 fnv64 c39811ab2c40f0e4 ppl 28.8235 | lattn 756 layer calls 0 refused 
+ppl 3407 npu1k fnv64 e23519e1da0282f8 ppl 28.2026 | lattn 560 layer calls 0 refused 
+== chat quality (tests/chat_quality.sh from wf/chat-quality be7e9c7), cpu and npu (MIN 0)
+chat cpu rc 0 chat_quality: PASS
+chat npu rc 0 chat_quality: PASS
+LATTNDONE
+R493DONE
