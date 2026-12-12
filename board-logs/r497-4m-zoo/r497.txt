@@ -1,0 +1,73 @@
+# r497: zoo sweep with the installed charsiu dev (wf/general a440878), tspi4m, no fan
+# zoo sweep 2026-12-12T15:18:02Z 7.3.8-edge-rockchip64 boot f66e9f63 soc rk3588
+# charsiu charsiu 0.2, charsiu-runner /usr/bin/charsiu-runner
+# models /home/gahingwoo/zoo, 2 reps, -n 128, logs /home/gahingwoo/zoo-kit/zoo-sweep.20261212-151802
+# governors:       3 performance 
+# other NPU users: none
+#   temps C: 49 49 49 49 49 48 49
+## qwen3-0.6b-q8
+#   Qwen3-0.6B-Q8_0.gguf 767 MB, step table beside it: yes
+#   defaults: env CHARSIU_NPU=1 CHARSIU_NPU_QUANT=1 CHARSIU_NPU3588_CORES=3 CHARSIU_NPU_KMAX=1024 CHARSIU_NPU_W4_GROUP=1024 CHARSIU_NPU_MAXN=262144 CHARSIU_COEF_ELEMS=65536 CHARSIU_CPUS=4-7 CHARSIU_DIAG=0 /usr/bin/../../opt/charsiu/charsiu_run MODEL -c 2048 -t 4
+#   first load 8 s (rc 0): rk3588 int4 weights (W4A8) with the step table 
+#   rep 1: [load 5597 ms | staging 2230 ms | prompt 127 tok in 201 ms, 632.52 tok/s | gen 128 tok in 1301 ms, 98.36 tok/s | peak 1090 MB]
+#   rep 2: [load 5606 ms | staging 2236 ms | prompt 127 tok in 201 ms, 631.71 tok/s | gen 128 tok in 1232 ms, 103.90 tok/s | peak 1087 MB]
+#   cpu: [load 78 ms | prompt 127 tok in 1404 ms, 90.45 tok/s | gen 128 tok in 3199 ms, 40.01 tok/s | peak 741 MB]
+#   temps C: 60 61 60 61 59 58 59
+## qwen3-1.7b-q8
+#   Qwen3-1.7B-Q8_0.gguf 1749 MB, step table beside it: yes
+#   defaults: env CHARSIU_NPU=1 CHARSIU_NPU_QUANT=1 CHARSIU_NPU3588_CORES=3 CHARSIU_NPU_KMAX=1024 CHARSIU_NPU_W4_GROUP=1024 CHARSIU_NPU_MAXN=262144 CHARSIU_COEF_ELEMS=65536 CHARSIU_CPUS=4-7 CHARSIU_DIAG=0 /usr/bin/../../opt/charsiu/charsiu_run MODEL -c 2048 -t 4
+#   first load 20 s (rc 0): rk3588 int4 weights (W4A8) with the step table 
+#   rep 1: [load 12693 ms | staging 7301 ms | prompt 127 tok in 407 ms, 311.88 tok/s | gen 128 tok in 4805 ms, 26.64 tok/s | peak 2727 MB]
+#   rep 2: [load 12748 ms | staging 7317 ms | prompt 127 tok in 381 ms, 333.49 tok/s | gen 128 tok in 4520 ms, 28.32 tok/s | peak 2728 MB]
+#   cpu: [load 72 ms | prompt 127 tok in 7804 ms, 16.27 tok/s | gen 128 tok in 12468 ms, 10.27 tok/s | peak 1878 MB]
+#   temps C: 67 67 67 67 65 65 66
+## llama3.2-1b-q8
+#   Llama-3.2-1B-Instruct-Q8_0.gguf 1259 MB, step table beside it: yes
+#   defaults: env CHARSIU_NPU=1 CHARSIU_NPU_QUANT=1 CHARSIU_NPU3588_CORES=3 CHARSIU_NPU_KMAX=1024 CHARSIU_NPU_W4_GROUP=1024 CHARSIU_NPU_MAXN=262144 CHARSIU_COEF_ELEMS=65536 CHARSIU_CPUS=4-7 CHARSIU_DIAG=0 /usr/bin/../../opt/charsiu/charsiu_run MODEL -c 2048 -t 4
+#   first load 14 s (rc 0): rk3588 int8 weights (w8a8) 
+#   rep 1: [load 9294 ms | staging 1481 ms | prompt 128 tok in 273 ms, 468.48 tok/s | gen 128 tok in 6324 ms, 20.24 tok/s | peak 2521 MB]
+#   rep 2: [load 9270 ms | staging 1414 ms | prompt 128 tok in 275 ms, 464.94 tok/s | gen 128 tok in 6259 ms, 20.45 tok/s | peak 2523 MB]
+#   cpu: [load 104 ms | prompt 128 tok in 5751 ms, 22.26 tok/s | gen 128 tok in 8645 ms, 14.81 tok/s | peak 1339 MB]
+#   temps C: 63 63 63 63 62 61 62
+## gemma3-1b-q4
+#   gemma-3-1b-it-Q4_0.gguf 688 MB, step table beside it: no
+#   defaults: env CHARSIU_NPU=1 CHARSIU_NPU_QUANT=1 CHARSIU_NPU3588_CORES=3 CHARSIU_NPU_KMAX=1024 CHARSIU_NPU_W4_GROUP=1024 CHARSIU_NPU_MAXN=262144 CHARSIU_COEF_ELEMS=65536 CHARSIU_CPUS=4-7 CHARSIU_DIAG=0 /usr/bin/../../opt/charsiu/charsiu_run MODEL -c 2048 -t 4
+#   first load 2 s (rc 0): rk3588 int8 weights (w8a8) 
+#   rep 1: [load 63 ms | staging 1181 ms | prompt 123 tok in 294 ms, 417.66 tok/s | gen 128 tok in 5749 ms, 22.27 tok/s | peak 1704 MB]
+#   rep 2: [load 80 ms | staging 1194 ms | prompt 123 tok in 281 ms, 438.17 tok/s | gen 128 tok in 5777 ms, 22.16 tok/s | peak 1704 MB]
+#   cpu: [load 72 ms | prompt 123 tok in 2605 ms, 47.21 tok/s | gen 128 tok in 5931 ms, 21.58 tok/s | peak 744 MB]
+#   temps C: 66 66 66 66 65 64 65
+## smollm2-1.7b-q4
+#   SmolLM2-1.7B-Instruct-Q4_0.gguf 947 MB, step table beside it: no
+#   defaults: env CHARSIU_NPU=1 CHARSIU_NPU_QUANT=1 CHARSIU_NPU3588_CORES=3 CHARSIU_NPU_KMAX=1024 CHARSIU_NPU_W4_GROUP=1024 CHARSIU_NPU_MAXN=262144 CHARSIU_COEF_ELEMS=65536 CHARSIU_CPUS=4-7 CHARSIU_DIAG=0 /usr/bin/../../opt/charsiu/charsiu_run MODEL -c 2048 -t 4
+#   first load 4 s (rc 0): rk3588 int8 weights (w8a8) 
+#   rep 1: [load 29 ms | staging 2938 ms | prompt 126 tok in 479 ms, 263.20 tok/s | gen 128 tok in 7821 ms, 16.37 tok/s | peak 2740 MB]
+#   rep 2: [load 31 ms | staging 2116 ms | prompt 126 tok in 470 ms, 268.23 tok/s | gen 128 tok in 8150 ms, 15.71 tok/s | peak 2746 MB]
+#   cpu: [load 31 ms | prompt 126 tok in 6866 ms, 18.35 tok/s | gen 128 tok in 9607 ms, 13.32 tok/s | peak 1118 MB]
+#   FAIL  greedy  hi          starts with a lowercase fragment 'controvers controvers co'; looping: 0% of its 3-grams are distinct, 'controvers controvers controvers' x126; 'controvers' is 100% of the words; ran to the 128-token limit looping (1 distinct in the last 24 words); no answer (wanted 1 of hello|hi|hey|help*|assist*|greet*|friend*, found 0)
+#   FAIL  greedy  cap_france  starts with a lowercase fragment 'controvers controvers co'; looping: 0% of its 3-grams are distinct, 'controvers controvers controvers' x126; 'controvers' is 100% of the words; ran to the 128-token limit looping (1 distinct in the last 24 words); no answer (wanted 1 of paris, found 0)
+#   FAIL  greedy  add         starts with a lowercase fragment 'controvers controvers mi'; looping: 3% of its 3-grams are distinct, 'controvers controvers controvers' x123; 'controvers' is 99% of the words; ran to the 128-token limit looping (1 distinct in the last 24 words); no answer (wanted 1 of 4|four, found 0)
+#   FAIL  greedy  water       starts with a lowercase fragment 'controvers controvers co'; looping: 0% of its 3-grams are distinct, 'controvers controvers controvers' x126; 'controvers' is 100% of the words; ran to the 128-token limit looping (1 distinct in the last 24 words); no answer (wanted 1 of h2o|h₂o, found 0)
+#   FAIL  greedy  colors      starts with a lowercase fragment 'mischie mischie mischie '; looping: 3% of its 3-grams are distinct, 'mischie mischie mischie' x117; 'mischie' is 97% of the words; ran to the 128-token limit looping (1 distinct in the last 24 words); no answer (wanted 2 of red|blue|yellow|green, found 0)
+#   temps C: 71 71 71 72 70 69 70
+## phi3.5-mini-q4
+#   Phi-3.5-mini-instruct-Q4_0.gguf 2081 MB, step table beside it: no
+#   defaults: env CHARSIU_NPU=1 CHARSIU_NPU_QUANT=1 CHARSIU_NPU3588_CORES=3 CHARSIU_NPU_KMAX=1024 CHARSIU_NPU_W4_GROUP=1024 CHARSIU_NPU_MAXN=262144 CHARSIU_COEF_ELEMS=65536 CHARSIU_CPUS=4-7 CHARSIU_DIAG=0 /usr/bin/../../opt/charsiu/charsiu_run MODEL -c 2048 -t 4
+#   first load 16 s (rc 0): rk3588 int8 weights (w8a8) 
+#   rep 1: 
+#   rep 2: 
+#   cpu: [load 19 ms | prompt 136 tok in 25910 ms, 5.25 tok/s | gen 128 tok in 19292 ms, 6.63 tok/s | peak 2364 MB]
+#   temps C: 73 73 73 73 73 72 73
+
+## table (Gw: billions of weights; decode: every rep; x cpu: the slowest rep over the CPU-only rate;
+##        tok*Gw: the slowest decode times Gw, a speed with the model's size taken out)
+model                Gw  first  calib    load   stage  ptok ptok_ms decode           cpu  x cpu  tok*Gw peakMB  chat / FLAGS
+qwen3-0.6b-q8      0.76      8      -    5597    2230   127     201 98.36/103.90   40.01   2.46    74.8   1090  5/5,0broken PASS
+qwen3-1.7b-q8      1.73     20      -   12693    7301   127     407 26.64/28.32    10.27   2.59    46.1   2727  5/5,0broken PASS
+llama3.2-1b-q8     1.24     14      -    9294    1481   128     273 20.24/20.45    14.81   1.37    25.1   2521  5/5,0broken PASS SLOW(<half-best)
+gemma3-1b-q4       1.28      2      -      63    1181   123     294 22.27/22.16    21.58   1.03    28.4   1704  5/5,0broken PASS SLOW(<half-best)
+smollm2-1.7b-q4    1.77      4      -      29    2938   126     479 16.37/15.71    13.32   1.18    27.8   2740  0/5,5broken FAIL SLOW(<half-best) CHAT-FAIL
+phi3.5-mini-q4     3.88     16      -       -       0     -       - -               6.63      -     0.0      -  5/5,0broken PASS NPU<CPU SLOW(<half-best)
+
+# raw rows: /home/gahingwoo/zoo-kit/zoo-sweep.20261212-151802/rows.txt; every run: /home/gahingwoo/zoo-kit/zoo-sweep.20261212-151802
+R497DONE

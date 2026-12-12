@@ -1,0 +1,75 @@
+# r498: zoo sweep with the installed charsiu dev (wf/general a440878), tspi3m, no fan
+# zoo sweep 2026-12-12T15:18:18Z 7.3.5-edge-rockchip64 boot 2b3870db soc rk3576
+# charsiu charsiu 0.2, charsiu-runner /usr/bin/charsiu-runner
+# models /home/gahingwoo/zoo, 2 reps, -n 128, logs /home/gahingwoo/zoo-kit/zoo-sweep.20261213-041818
+# governors:       2 ondemand 
+# WARN: /sys/devices/system/cpu/cpufreq/policy0/scaling_governor is ondemand and not writable: the CPU arm runs under it
+# WARN: /sys/devices/system/cpu/cpufreq/policy4/scaling_governor is ondemand and not writable: the CPU arm runs under it
+# other NPU users: none
+#   temps C: 58 60 60 60 57 60
+## qwen3-0.6b-q8
+#   Qwen3-0.6B-Q8_0.gguf 767 MB, step table beside it: yes
+#   defaults: env CHARSIU_NPU=1 CHARSIU_NPU_QUANT=1 CHARSIU_NPU_W4V=1 CHARSIU_NPU_KMAX=1024 CHARSIU_NPU_W4_GROUP=1024 CHARSIU_NPU_MAXN=262144 CHARSIU_COEF_ELEMS=65536 CHARSIU_CPUS=4-7 CHARSIU_DIAG=0 /usr/bin/../../opt/charsiu/charsiu_run MODEL -c 2048 -t 4
+#   first load 15 s (rc 0): int4 steps chosen by calibration  
+#   rep 1: [load 103 ms | staging 4850 ms | prompt 127 tok in 749 ms, 169.50 tok/s | gen 128 tok in 3326 ms, 38.49 tok/s | peak 1240 MB]
+#   rep 2: [load 163 ms | staging 4863 ms | prompt 127 tok in 609 ms, 208.39 tok/s | gen 128 tok in 3137 ms, 40.80 tok/s | peak 1253 MB]
+#   cpu: [load 138 ms | prompt 127 tok in 9256 ms, 13.72 tok/s | gen 128 tok in 14318 ms, 8.94 tok/s | peak 1062 MB]
+#   temps C: 74 76 76 75 73 76
+## qwen3-1.7b-q8
+#   Qwen3-1.7B-Q8_0.gguf 1749 MB, step table beside it: yes
+#   defaults: env CHARSIU_NPU=1 CHARSIU_NPU_QUANT=1 CHARSIU_NPU_W4V=1 CHARSIU_NPU_KMAX=1024 CHARSIU_NPU_W4_GROUP=1024 CHARSIU_NPU_MAXN=262144 CHARSIU_COEF_ELEMS=65536 CHARSIU_CPUS=4-7 CHARSIU_DIAG=0 /usr/bin/../../opt/charsiu/charsiu_run MODEL -c 2048 -t 4
+#   first load 42 s (rc 0): int4 steps chosen by calibration  
+#   rep 1: [load 183 ms | staging 14311 ms | prompt 127 tok in 3112 ms, 40.80 tok/s | gen 128 tok in 7585 ms, 16.88 tok/s | peak 2584 MB]
+#   rep 2: [load 225 ms | staging 15054 ms | prompt 127 tok in 3583 ms, 35.45 tok/s | gen 128 tok in 8142 ms, 15.72 tok/s | peak 2619 MB]
+#   cpu: [load 94 ms | prompt 127 tok in 33916 ms, 3.74 tok/s | gen 128 tok in 40654 ms, 3.15 tok/s | peak 2473 MB]
+#   temps C: 78 80 80 79 76 80
+## llama3.2-1b-q8
+#   Llama-3.2-1B-Instruct-Q8_0.gguf 1259 MB, step table beside it: yes
+#   defaults: env CHARSIU_NPU=1 CHARSIU_NPU_QUANT=1 CHARSIU_NPU_W4V=1 CHARSIU_NPU_KMAX=1024 CHARSIU_NPU_W4_GROUP=1024 CHARSIU_NPU_MAXN=262144 CHARSIU_COEF_ELEMS=65536 CHARSIU_CPUS=4-7 CHARSIU_DIAG=0 /usr/bin/../../opt/charsiu/charsiu_run MODEL -c 2048 -t 4
+#   first load 26 s (rc 0): int4 steps chosen by calibration  
+#   rep 1: [load 156 ms | staging 11024 ms | prompt 128 tok in 1043 ms, 122.75 tok/s | gen 128 tok in 6194 ms, 20.66 tok/s | peak 1965 MB]
+#   rep 2: [load 216 ms | staging 9018 ms | prompt 128 tok in 1241 ms, 103.15 tok/s | gen 128 tok in 6100 ms, 20.98 tok/s | peak 1970 MB]
+#   cpu: [load 206 ms | prompt 128 tok in 21474 ms, 5.96 tok/s | gen 128 tok in 30017 ms, 4.26 tok/s | peak 1510 MB]
+#   temps C: 79 80 82 80 77 82
+## gemma3-1b-q4
+#   gemma-3-1b-it-Q4_0.gguf 688 MB, step table beside it: no
+#   defaults: env CHARSIU_NPU=1 CHARSIU_NPU_QUANT=1 CHARSIU_NPU_W4V=1 CHARSIU_NPU_KMAX=1024 CHARSIU_NPU_W4_GROUP=1024 CHARSIU_NPU_MAXN=262144 CHARSIU_COEF_ELEMS=65536 CHARSIU_CPUS=4-7 CHARSIU_DIAG=0 /usr/bin/../../opt/charsiu/charsiu_run MODEL -c 2048 -t 4
+#   first load 314 s (rc 0), calibration 297.2 s: calibrating int4 steps for this model, once int4 steps calibrated in 297.2 s  
+#   rep 1: [load 97 ms | staging 8145 ms | prompt 123 tok in 1236 ms, 99.52 tok/s | gen 128 tok in 3710 ms, 34.50 tok/s | peak 1283 MB]
+#   rep 2: [load 119 ms | staging 7564 ms | prompt 123 tok in 845 ms, 145.54 tok/s | gen 128 tok in 4566 ms, 28.03 tok/s | peak 1292 MB]
+#   cpu: [load 96 ms | prompt 123 tok in 9225 ms, 13.33 tok/s | gen 128 tok in 17945 ms, 7.13 tok/s | peak 886 MB]
+#   temps C: 81 82 83 82 79 83
+## smollm2-1.7b-q4
+#   SmolLM2-1.7B-Instruct-Q4_0.gguf 947 MB, step table beside it: no
+#   defaults: env CHARSIU_NPU=1 CHARSIU_NPU_QUANT=1 CHARSIU_NPU_W4V=1 CHARSIU_NPU_KMAX=1024 CHARSIU_NPU_W4_GROUP=1024 CHARSIU_NPU_MAXN=262144 CHARSIU_COEF_ELEMS=65536 CHARSIU_CPUS=4-7 CHARSIU_DIAG=0 /usr/bin/../../opt/charsiu/charsiu_run MODEL -c 2048 -t 4
+#   first load 544 s (rc 0), calibration 513.1 s: calibrating int4 steps for this model, once int4 steps calibrated in 513.1 s  
+#   rep 1: [load 40 ms | staging 14469 ms | prompt 126 tok in 6004 ms, 20.99 tok/s | gen 128 tok in 8751 ms, 14.63 tok/s | peak 1985 MB]
+#   rep 2: [load 27 ms | staging 13058 ms | prompt 126 tok in 5549 ms, 22.71 tok/s | gen 128 tok in 8035 ms, 15.93 tok/s | peak 2127 MB]
+#   cpu: [load 28 ms | prompt 126 tok in 21519 ms, 5.86 tok/s | gen 128 tok in 25006 ms, 5.12 tok/s | peak 2027 MB]
+#   temps C: 81 83 84 82 79 83
+## phi3.5-mini-q4
+#   Phi-3.5-mini-instruct-Q4_0.gguf 2081 MB, step table beside it: no
+#   defaults: env CHARSIU_NPU=1 CHARSIU_NPU_QUANT=1 CHARSIU_NPU_W4V=1 CHARSIU_NPU_KMAX=1024 CHARSIU_NPU_W4_GROUP=1024 CHARSIU_NPU_MAXN=262144 CHARSIU_COEF_ELEMS=65536 CHARSIU_CPUS=4-7 CHARSIU_DIAG=0 /usr/bin/../../opt/charsiu/charsiu_run MODEL -c 2048 -t 4
+#   first load 1180 s (rc 137), calibration 1111.2 s: calibrating int4 steps for this model, once int4 steps calibrated in 1111.2 s  
+#   rep 1: 
+#   rep 2: 
+#   cpu: [load 20 ms | prompt 136 tok in 57878 ms, 2.35 tok/s | gen 128 tok in 53553 ms, 2.39 tok/s | peak 3331 MB]
+#   FAIL  greedy  hi          charsiu_run exited 137 (Killed)
+#   FAIL  greedy  cap_france  charsiu_run exited 137 (Killed)
+#   FAIL  greedy  add         charsiu_run exited 137 (Killed)
+#   FAIL  greedy  water       charsiu_run exited 137 (Killed)
+#   FAIL  greedy  colors      charsiu_run exited 137 (Killed)
+#   temps C: 81 82 84 82 79 83
+
+## table (Gw: billions of weights; decode: every rep; x cpu: the slowest rep over the CPU-only rate;
+##        tok*Gw: the slowest decode times Gw, a speed with the model's size taken out)
+model                Gw  first  calib    load   stage  ptok ptok_ms decode           cpu  x cpu  tok*Gw peakMB  chat / FLAGS
+qwen3-0.6b-q8      0.76     15      -     103    4850   127     749 38.49/40.80     8.94   4.31    29.3   1240  5/5,0broken PASS
+qwen3-1.7b-q8      1.73     42      -     183   14311   127    3112 16.88/15.72     3.15   4.99    27.2   2584  5/5,0broken PASS
+llama3.2-1b-q8     1.24     26      -     156   11024   128    1043 20.66/20.98     4.26   4.85    25.6   1965  5/5,0broken PASS
+gemma3-1b-q4       1.28    314  297.2      97    8145   123    1236 34.50/28.03     7.13   3.93    35.9   1283  5/5,0broken PASS
+smollm2-1.7b-q4    1.77    544  513.1      40   14469   126    6004 14.63/15.93     5.12   2.86    25.9   1985  5/5,0broken PASS
+phi3.5-mini-q4     3.88   1180 1111.2       -       0     -       - -               2.39      -     0.0      -  0/5,5broken FAIL NPU<CPU SLOW(<half-best) CHAT-FAIL
+
+# raw rows: /home/gahingwoo/zoo-kit/zoo-sweep.20261213-041818/rows.txt; every run: /home/gahingwoo/zoo-kit/zoo-sweep.20261213-041818
+R498DONE
