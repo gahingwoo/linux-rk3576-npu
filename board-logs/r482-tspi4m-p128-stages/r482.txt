@@ -1,0 +1,77 @@
+1 def text 8c021b6e prompt 127 tok in 238 ms
+1 nosplit text 8c021b6e prompt 127 tok in 218 ms
+1 nopipe text 8c021b6e prompt 127 tok in 219 ms
+2 def text 8c021b6e prompt 127 tok in 205 ms
+2 nosplit text 8c021b6e prompt 127 tok in 220 ms
+2 nopipe text 8c021b6e prompt 127 tok in 218 ms
+3 def text 8c021b6e prompt 127 tok in 205 ms
+3 nosplit text 8c021b6e prompt 127 tok in 219 ms
+3 nopipe text 8c021b6e prompt 127 tok in 222 ms
+4 def text 8c021b6e prompt 127 tok in 203 ms
+4 nosplit text 8c021b6e prompt 127 tok in 218 ms
+4 nopipe text 8c021b6e prompt 127 tok in 220 ms
+stages 1 prompt 127 tok in 218 ms
+charsiu batched stages: 128 rows in 1 chunks, 1.64 ms a row (209 ms; 0 ms of staging excluded)
+  token embedding      0.00 ms a row       0.0%
+  attn rmsnorm         0.02 ms a row       1.1%
+  q k v                0.25 ms a row      15.4%
+  rope + kv copy       0.07 ms a row       4.3%
+  attention            0.39 ms a row      24.1%
+  o proj               0.20 ms a row      12.2%
+  residual             0.02 ms a row       1.5%
+  gate + up            0.33 ms a row      20.4%
+  silu * up            0.08 ms a row       4.9%
+  down                 0.25 ms a row      15.4%
+  residual             0.01 ms a row       0.8%
+  ("residual" after o proj carries the ffn rmsnorm too, and "rope + kv copy" only the rope)
+  matmul rows:     112 calls: 0.00 ms a row inside the NPU entry, 0.58 in its wrapper (staging included), 0.00 on the CPU (0 rows fell back)
+charsiu batched stages: 128 rows in 1 chunks, 1.64 ms a row (209 ms; 0 ms of staging excluded)
+  token embedding      0.00 ms a row       0.0%
+  attn rmsnorm         0.02 ms a row       1.1%
+  q k v                0.25 ms a row      15.4%
+  rope + kv copy       0.07 ms a row       4.3%
+  attention            0.39 ms a row      24.1%
+  o proj               0.20 ms a row      12.2%
+  residual             0.02 ms a row       1.5%
+  gate + up            0.33 ms a row      20.4%
+  silu * up            0.08 ms a row       4.9%
+  down                 0.25 ms a row      15.4%
+  residual             0.01 ms a row       0.8%
+  ("residual" after o proj carries the ffn rmsnorm too, and "rope + kv copy" only the rope)
+  matmul rows:     112 calls: 0.00 ms a row inside the NPU entry, 0.58 in its wrapper (staging included), 0.00 on the CPU (0 rows fell back)
+stages 2 prompt 127 tok in 219 ms
+charsiu batched stages: 128 rows in 1 chunks, 1.64 ms a row (210 ms; 0 ms of staging excluded)
+  token embedding      0.00 ms a row       0.0%
+  attn rmsnorm         0.02 ms a row       1.1%
+  q k v                0.25 ms a row      15.3%
+  rope + kv copy       0.07 ms a row       4.2%
+  attention            0.40 ms a row      24.2%
+  o proj               0.20 ms a row      12.3%
+  residual             0.03 ms a row       1.5%
+  gate + up            0.33 ms a row      20.2%
+  silu * up            0.08 ms a row       4.9%
+  down                 0.25 ms a row      15.5%
+  residual             0.01 ms a row       0.7%
+  ("residual" after o proj carries the ffn rmsnorm too, and "rope + kv copy" only the rope)
+  matmul rows:     112 calls: 0.00 ms a row inside the NPU entry, 0.58 in its wrapper (staging included), 0.00 on the CPU (0 rows fell back)
+charsiu batched stages: 128 rows in 1 chunks, 1.64 ms a row (210 ms; 0 ms of staging excluded)
+  token embedding      0.00 ms a row       0.0%
+  attn rmsnorm         0.02 ms a row       1.1%
+  q k v                0.25 ms a row      15.3%
+  rope + kv copy       0.07 ms a row       4.2%
+  attention            0.40 ms a row      24.2%
+  o proj               0.20 ms a row      12.3%
+  residual             0.03 ms a row       1.5%
+  gate + up            0.33 ms a row      20.2%
+  silu * up            0.08 ms a row       4.9%
+  down                 0.25 ms a row      15.5%
+  residual             0.01 ms a row       0.7%
+  ("residual" after o proj carries the ffn rmsnorm too, and "rope + kv copy" only the rope)
+  matmul rows:     112 calls: 0.00 ms a row inside the NPU entry, 0.58 in its wrapper (staging included), 0.00 on the CPU (0 rows fell back)
+charsiu: rk3588 NPU: 985 calls, 25877 rows, 6075 tasks, 197 tensors packed, 0 refused to the CPU, 148.2 ms on the device
+charsiu: rk3588 NPU rounds: 985 tensor-calls in 565 rounds (280 of them grouped, 700 tensors in those); per token over 132 tokens: 7.5 tensor-calls, 4.3 rounds
+charsiu: rk3588 NPU per core (3 of 3): core 0 565 jobs 2025 tasks, core 1 565 jobs 2025 tasks, core 2 565 jobs 2025 tasks
+ppl def fnv64 7686f861a88c25c8 ppl 41.4100 
+ppl nosplit fnv64 7686f861a88c25c8 ppl 41.4100 
+ppl nopipe fnv64 7686f861a88c25c8 ppl 41.4100 
+P128DONE
